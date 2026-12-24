@@ -22,3 +22,4 @@
 - **Android (Chrome)**: Buka link Vercel → tekan menu titik tiga (⋮) → **Tambahkan ke layar utama / Instal aplikasi**.
 - **iPhone (Safari)**: Buka link Vercel → tombol Bagikan → **Tambahkan ke Layar Utama**.
 - **PC / Laptop (Chrome / Edge)**: Klik ikon **Install** di ujung kanan address bar.
+
