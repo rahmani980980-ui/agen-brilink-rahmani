@@ -316,6 +316,19 @@
 
         <!-- TAB: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-5">
+          <!-- Bar Kontrol Periode Bulan Dashboard -->
+          <div class="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-200">Ringkasan Saldo &amp; Performa Bulanan</div>
+              <div class="text-[10px] text-slate-400">Pilih bulan untuk melihat total mutasi, komisi per bulan, dan total uang seluruhnya dalam 1 bulan.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnDashPrevMonth" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs" title="Bulan sebelumnya">‹</button>
+              <input type="month" id="dashMonthPicker" class="input-dark py-1.5 text-xs w-auto" />
+              <button type="button" id="btnDashNextMonth" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs" title="Bulan berikutnya">›</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="surface-card p-4 border-l-4 border-l-blue-500">
               <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -341,7 +354,7 @@
                 <i data-lucide="wallet" class="w-4 h-4 text-cyan-300"></i>
               </div>
               <div id="kpiTotalOverall" class="text-xl font-extrabold tabular-nums text-cyan-300">Rp0</div>
-              <div class="text-[11px] text-slate-400 mt-1">Bank + Tunai (tanpa tabungan & rek. ke-3)</div>
+              <div class="text-[11px] text-slate-400 mt-1">Bank + Tunai (tanpa tabungan &amp; rek. ke-3)</div>
             </div>
 
             <div class="surface-card p-4 border-l-4 border-l-amber-500">
@@ -355,13 +368,51 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="surface-card p-4 border-l-4 border-l-yellow-500">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Komisi Bulan Dipilih</span>
+                <i data-lucide="coins" class="w-4 h-4 text-yellow-400"></i>
+              </div>
+              <div id="kpiCommMonth" class="text-lg font-extrabold tabular-nums text-yellow-300">Rp0</div>
+              <div id="kpiTxMonthCount" class="text-[11px] text-slate-400 mt-0.5">0 transaksi bulan ini</div>
+            </div>
+
+            <div class="surface-card p-4 border-l-4 border-l-indigo-400">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Total Uang Seluruhnya (1 Bln)</span>
+                <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
+              </div>
+              <div id="kpiTotalVolumeMonth" class="text-lg font-extrabold tabular-nums text-indigo-300">Rp0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi nominal transaksi bulan ini</div>
+            </div>
+
+            <div class="surface-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Total Pemasukan (Bulan)</span>
+                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div id="kpiInToday" class="text-lg font-bold tabular-nums text-emerald-400">Rp0</div>
+              <div id="kpiInMonthNote" class="text-[11px] text-slate-400 mt-0.5">Arus masuk bank &amp; tunai</div>
+            </div>
+
+            <div class="surface-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Total Pengeluaran (Bulan)</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i>
+              </div>
+              <div id="kpiOutToday" class="text-lg font-bold tabular-nums text-rose-400">Rp0</div>
+              <div id="kpiOutMonthNote" class="text-[11px] text-slate-400 mt-0.5">Arus keluar bank &amp; tunai</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="surface-card p-4">
               <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span>Saldo Tabungan (Terpisah)</span>
                 <i data-lucide="piggy-bank" class="w-4 h-4 text-purple-400"></i>
               </div>
               <div id="kpiTotalSavings" class="text-lg font-bold tabular-nums text-purple-300">Rp0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Tidak masuk total bank & tunai</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Tidak masuk total bank &amp; tunai</div>
             </div>
 
             <div class="surface-card p-4 border border-amber-500/25">
@@ -370,25 +421,7 @@
                 <i data-lucide="users" class="w-4 h-4 text-orange-400"></i>
               </div>
               <div id="kpiTotalThirdParty" class="text-lg font-bold tabular-nums text-orange-300">Rp0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Bukan saldo pribadi agen</div>
-            </div>
-
-            <div class="surface-card p-4">
-              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                <span>Total Pemasukan Hari Ini</span>
-                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i>
-              </div>
-              <div id="kpiInToday" class="text-lg font-bold tabular-nums text-emerald-400">Rp0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Arus masuk bank & tunai</div>
-            </div>
-
-            <div class="surface-card p-4">
-              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                <span>Total Pengeluaran Hari Ini</span>
-                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i>
-              </div>
-              <div id="kpiOutToday" class="text-lg font-bold tabular-nums text-rose-400">Rp0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Arus keluar bank & tunai</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Otomatis reset ke Rp0 setiap masuk bulan baru</div>
             </div>
           </div>
 
@@ -396,7 +429,7 @@
             <div class="surface-card p-4 lg:col-span-2">
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <h3 class="text-sm font-semibold">Tren Transaksi & Komisi (7 Hari Terakhir)</h3>
+                  <h3 class="text-sm font-semibold">Tren Transaksi &amp; Komisi (7 Hari Terakhir)</h3>
                   <p class="text-[11px] text-slate-400">Dihitung ulang secara konsisten dari buku mutasi</p>
                 </div>
               </div>
@@ -414,6 +447,42 @@
             </div>
           </div>
 
+          <!-- Riwayat Transaksi di Dashboard (Harian / Bulanan + Edit & Hapus) -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Riwayat Transaksi (Harian / Bulanan)</h3>
+                <p id="dashHistorySummary" class="text-[11px] text-slate-400">Menampilkan transaksi sesuai periode yang dipilih</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="dashHistMode" class="input-dark py-1.5 text-xs w-auto">
+                  <option value="daily">Harian</option>
+                  <option value="monthly">Bulanan</option>
+                </select>
+                <input type="date" id="dashHistDate" class="input-dark py-1.5 text-xs w-auto" />
+                <input type="month" id="dashHistMonth" class="input-dark py-1.5 text-xs w-auto hidden" />
+                <button type="button" data-goto="riwayat" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Lihat Semua</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto scrollbar-thin">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-800">
+                    <th class="py-2 pr-3">Tanggal/Jam</th>
+                    <th class="py-2 pr-3">Jenis</th>
+                    <th class="py-2 pr-3">Nasabah</th>
+                    <th class="py-2 pr-3">Sumber → Tujuan</th>
+                    <th class="py-2 pr-3 text-right">Keluar</th>
+                    <th class="py-2 pr-3 text-right">Masuk</th>
+                    <th class="py-2 pr-3 text-right">Komisi</th>
+                    <th class="py-2 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dashHistoryTableBody" class="divide-y divide-slate-800/60"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="surface-card p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -421,7 +490,7 @@
                 <p class="text-[11px] text-slate-400">Menampilkan seluruh rekening bank, bank digital, e-wallet, uang tunai, tabungan &amp; rekening ketiga.</p>
               </div>
               <div class="flex gap-2">
-                <button data-goto="riwayat" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Menu Transaksi</button>
+                <button data-goto="transaksi" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Menu Transaksi</button>
                 <button data-goto="rekening" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/35 text-blue-300 text-xs font-semibold">Kelola Rekening</button>
               </div>
             </div>
@@ -429,7 +498,7 @@
           </div>
         </section>
 
-                <!-- TAB: TAMBAH TRANSAKSI (LAYOUT 2 KOLOM SESUAI REFERENSI) -->
+        <!-- TAB: TAMBAH TRANSAKSI (LAYOUT 2 KOLOM SESUAI REFERENSI) -->
         <section id="tab-transaksi" class="tab-panel hidden space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <!-- LEFT: INPUT FORM -->
@@ -585,6 +654,18 @@
                 <div id="inlineHistoryCards" class="space-y-2.5 max-h-[540px] overflow-y-auto scrollbar-thin pr-1"></div>
               </div>
             </div>
+          </div>
+
+          <!-- Data Semua Akun Saya di Menu Transaksi -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Semua Akun Saya &amp; Saldo Realtime</h3>
+                <p class="text-[11px] text-slate-400">Pantau langsung saldo seluruh bank, e-wallet, uang tunai, tabungan &amp; rekening ketiga saat mencatat transaksi.</p>
+              </div>
+              <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
+            </div>
+            <div id="txAllAccountsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
           </div>
         </section>
 
@@ -786,6 +867,31 @@
                 </table>
               </div>
 
+              <div class="pt-3 border-t border-slate-800 space-y-2">
+                <h5 class="text-xs font-bold text-slate-200">Riwayat Komisi per Jenis Transaksi</h5>
+                <div class="overflow-x-auto scrollbar-thin">
+                  <table class="w-full text-xs text-left">
+                    <thead>
+                      <tr class="text-slate-400 border-b border-slate-800">
+                        <th class="py-1.5 pr-3">Jenis Transaksi</th>
+                        <th class="py-1.5 pr-3 text-right">Jml Transaksi</th>
+                        <th class="py-1.5 pr-3 text-right">Total Komisi</th>
+                        <th class="py-1.5 text-right">Porsi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="commByTypeTableBody" class="divide-y divide-slate-800/60"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h5 class="text-xs font-bold text-slate-200">Riwayat Semua Komisi &amp; Potongan</h5>
+                  <span id="commAllListCount" class="text-[11px] text-slate-400">0 item</span>
+                </div>
+                <div id="commAllList" class="space-y-1.5 text-xs max-h-80 overflow-y-auto scrollbar-thin pr-1"></div>
+              </div>
+
               <div class="pt-3 border-t border-slate-800">
                 <h5 class="text-xs font-semibold text-slate-300 mb-2">Riwayat Pengurangan Komisi Manual</h5>
                 <div id="commAdjList" class="space-y-1.5 text-xs"></div>
@@ -813,13 +919,81 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Setor Manual ke Tabungan -->
+            <div class="surface-card p-4 space-y-3 border-l-4 border-l-emerald-500">
+              <h4 class="text-sm font-bold">Setor Manual ke Tabungan</h4>
+              <p class="text-[11px] text-slate-400">Pilih rekening yang dipotong lalu masuk ke rekening tabungan tujuan.</p>
+              <form id="savingsDepositForm" class="space-y-2.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-slate-300 mb-1">Tanggal</label>
+                    <input type="date" id="savDepDate" required class="input-dark py-2 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-slate-300 mb-1">Nominal (Rp)</label>
+                    <input type="text" inputmode="numeric" id="savDepAmount" required placeholder="0" class="input-dark py-2 text-xs font-bold tabular-nums" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-slate-300 mb-1">Potong dari Rekening</label>
+                    <select id="savDepSourceId" required class="input-dark py-2 text-xs"></select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-300 mb-1">Masuk ke Tabungan</label>
+                    <select id="savDepTargetId" required class="input-dark py-2 text-xs"></select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1">Catatan (Opsional)</label>
+                  <input type="text" id="savDepNote" placeholder="Contoh: Nabung manual harian" class="input-dark py-2 text-xs" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">+ Simpan Setoran Tabungan</button>
+              </form>
+            </div>
+
+            <!-- Kirim / Tarik dari Tabungan ke Rekening -->
+            <div class="surface-card p-4 space-y-3 border-l-4 border-l-orange-500">
+              <h4 class="text-sm font-bold">Kirim / Tarik dari Tabungan ke Rekening</h4>
+              <p class="text-[11px] text-slate-400">Ambil saldo dari tabungan dan kirimkan ke rekening bank / uang tunai tujuan.</p>
+              <form id="savingsWithdrawForm" class="space-y-2.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-slate-300 mb-1">Tanggal</label>
+                    <input type="date" id="savWdDate" required class="input-dark py-2 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-slate-300 mb-1">Nominal (Rp)</label>
+                    <input type="text" inputmode="numeric" id="savWdAmount" required placeholder="0" class="input-dark py-2 text-xs font-bold tabular-nums" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-slate-300 mb-1">Dari Tabungan</label>
+                    <select id="savWdSourceId" required class="input-dark py-2 text-xs"></select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-300 mb-1">Kirim ke Rekening</label>
+                    <select id="savWdTargetId" required class="input-dark py-2 text-xs"></select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-slate-300 mb-1">Catatan (Opsional)</label>
+                  <input type="text" id="savWdNote" placeholder="Contoh: Ambil tabungan untuk modal" class="input-dark py-2 text-xs" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs">↗ Kirim dari Tabungan</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="surface-card p-4 space-y-3">
               <h4 class="text-sm font-bold">Daftar Aturan Potongan Harian</h4>
               <div id="savingsRulesList" class="space-y-2.5"></div>
             </div>
             <div class="surface-card p-4 space-y-3">
-              <h4 class="text-sm font-bold">Riwayat Tabungan Masuk & Keluar</h4>
-              <div id="savingsHistoryList" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin"></div>
+              <h4 class="text-sm font-bold">Riwayat Tabungan Masuk &amp; Keluar</h4>
+              <div id="savingsHistoryList" class="space-y-2 max-h-96 overflow-y-auto scrollbar-thin pr-1"></div>
             </div>
           </div>
         </section>
@@ -1849,10 +2023,24 @@
       function recomputeLedger() {
         const balances = {};
         const mutationsByAccount = {};
+        const curMonthStr = monthISO();
+        let thirdPartyResetTriggered = false;
         state.accounts.forEach(a => {
+          if (a.type === 'third_party') {
+            if (!a.lastResetMonth) {
+              a.lastResetMonth = curMonthStr;
+            } else if (a.lastResetMonth < curMonthStr) {
+              a.initialBalance = 0;
+              a.lastResetMonth = curMonthStr;
+              thirdPartyResetTriggered = true;
+            }
+          }
           balances[a.id] = parseNum(a.initialBalance);
           mutationsByAccount[a.id] = [];
         });
+        if (thirdPartyResetTriggered) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
 
         const sortedTx = [...state.transactions].sort((a, b) => {
           const keyA = `${a.date} ${a.time || '00:00'} ${String(a.createdAt || 0).padStart(14, '0')}`;
@@ -1869,7 +2057,7 @@
           const k3Acc = getAccountById(tx.thirdPartyId);
 
           // 1. Source account deduction
-          if (srcAcc && Object.prototype.hasOwnProperty.call(balances, srcAcc.id) && outAmt > 0) {
+          if (srcAcc && Object.prototype.hasOwnProperty.call(balances, srcAcc.id) && outAmt > 0 && !(srcAcc.type === 'third_party' && srcAcc.lastResetMonth && tx.date < srcAcc.lastResetMonth + '-01' && srcAcc.initialBalance === 0)) {
             const before = balances[srcAcc.id];
             const after = before - outAmt;
             balances[srcAcc.id] = after;
@@ -1886,7 +2074,7 @@
           }
 
           // 2. Target account addition
-          if (tgtAcc && Object.prototype.hasOwnProperty.call(balances, tgtAcc.id) && inAmt > 0) {
+          if (tgtAcc && Object.prototype.hasOwnProperty.call(balances, tgtAcc.id) && inAmt > 0 && !(tgtAcc.type === 'third_party' && tgtAcc.lastResetMonth && tx.date < tgtAcc.lastResetMonth + '-01' && tgtAcc.initialBalance === 0)) {
             const before = balances[tgtAcc.id];
             const after = before + inAmt;
             balances[tgtAcc.id] = after;
@@ -1929,8 +2117,8 @@
             }
           }
 
-          // 4. Third-party account deduction (customer balance ledger, NOT personal balance)
-          if (k3Acc && Object.prototype.hasOwnProperty.call(balances, k3Acc.id)) {
+          // 4. Third-party account deduction (customer balance ledger, NOT personal balance; auto-reset each new month)
+          if (k3Acc && Object.prototype.hasOwnProperty.call(balances, k3Acc.id) && (!k3Acc.lastResetMonth || tx.date >= k3Acc.lastResetMonth + '-01' || k3Acc.lastResetMonth === curMonthStr)) {
             const actualK3Deduct = k3Amt > 0 ? k3Amt : (tx.thirdPartyCoverDiff && personalDiff !== 0 ? Math.abs(personalDiff) : 0);
             if (actualK3Deduct > 0) {
               const before = balances[k3Acc.id];
@@ -2139,6 +2327,120 @@
       }
 
       // ---------- RENDER DASHBOARD ----------
+      function openEditTxById(id) {
+        const tx = state.transactions.find(x => x.id === id);
+        if (!tx) return;
+        switchTab('transaksi');
+        document.getElementById('txEditId').value = tx.id;
+        document.getElementById('txDate').value = tx.date;
+        document.getElementById('txTime').value = tx.time || '00:00';
+        document.getElementById('txTypeId').value = tx.typeId || '';
+        document.getElementById('txTypeInput').value = tx.typeName;
+        document.getElementById('txCustomer').value = tx.customer || 'Nasabah';
+        setSelectedAccount('txSourceId', 'txSourceDisplay', tx.sourceId || '');
+        setSelectedAccount('txTargetId', 'txTargetDisplay', tx.targetId || '');
+        document.getElementById('txOutAmount').value = tx.outAmount ? fmtDots(tx.outAmount) : '';
+        document.getElementById('txInAmount').value = tx.inAmount ? fmtDots(tx.inAmount) : '';
+        document.getElementById('txCommission').value = tx.commission ? fmtDots(tx.commission) : '';
+        const hasK3 = !!(tx.thirdPartyId);
+        document.getElementById('txUseThirdParty').checked = hasK3;
+        document.getElementById('thirdPartyFields').classList.toggle('hidden', !hasK3);
+        if (hasK3) {
+          setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', tx.thirdPartyId);
+          document.getElementById('txThirdPartyAmount').value = tx.thirdPartyAmount ? fmtDots(tx.thirdPartyAmount) : '';
+          document.getElementById('txProtectPersonalBalance').checked = !!tx.thirdPartyCoverDiff;
+        }
+        document.getElementById('txNote').value = tx.note || 'Nasabah';
+        document.getElementById('txFlagged').checked = !!tx.flagged;
+        document.getElementById('btnSaveTx').textContent = 'Perbarui Transaksi (Enter)';
+        updateTxLivePreview();
+        showToast('Mode edit transaksi aktif. Simpan untuk menghitung ulang saldo.', 'info');
+      }
+
+      function deleteTxById(id, afterFn) {
+        askConfirm('Hapus Transaksi?', 'Transaksi akan dihapus dan seluruh mutasi saldo akan dihitung ulang otomatis dari saldo awal.', () => {
+          sbDeleteRow('brilink_transactions', id);
+          state.transactions = state.transactions.filter(x => x.id !== id);
+          selectedHistoryIds.delete(id);
+          saveState();
+          recomputeLedger();
+          if (typeof afterFn === 'function') afterFn();
+          showToast('Transaksi dihapus & saldo dihitung ulang.', 'info');
+        });
+      }
+
+      function renderAccountsGridInto(elId, compact = false) {
+        const grid = document.getElementById(elId);
+        if (!grid) return;
+        grid.innerHTML = state.accounts.length ? state.accounts.map(a => {
+          const bal = ledger.balances[a.id] ?? 0;
+          const borderCls = a.type === 'savings' ? 'border-purple-500/40' : a.type === 'third_party' ? 'border-orange-500/40' : a.type === 'cash' ? 'border-emerald-500/40' : 'border-blue-500/30';
+          const chipCls = a.type === 'savings' ? 'bg-purple-500/20 text-purple-300' : a.type === 'third_party' ? 'bg-orange-500/20 text-orange-300' : a.type === 'cash' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300';
+          const typeName = a.type === 'savings' ? 'Tabungan' : a.type === 'third_party' ? 'Rek. ke-3 (Reset Bln)' : a.type === 'cash' ? 'Tunai' : 'Bank / E-Wallet';
+          return `
+            <div class="${compact ? 'p-2.5' : 'p-3.5'} rounded-xl bg-slate-900/60 border ${borderCls} flex flex-col justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${brandBadgeHTML(a.brand)}
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${esc(a.name)}</div>
+                  <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold ${chipCls}">${typeName}</span>
+                </div>
+              </div>
+              <div class="flex items-end justify-between pt-1.5 border-t border-slate-800/70">
+                <span class="text-[10px] text-slate-400">${compact ? 'Saldo' : 'Awal: ' + fmtRp(a.initialBalance)}</span>
+                <span class="${compact ? 'text-xs' : 'text-sm'} font-extrabold tabular-nums ${bal < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtRp(bal)}</span>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="col-span-full py-5 text-center text-xs text-slate-400">Belum ada akun ditambahkan.</div>`;
+      }
+
+      function renderDashboardHistory() {
+        const modeEl = document.getElementById('dashHistMode');
+        const dateEl = document.getElementById('dashHistDate');
+        const monthEl = document.getElementById('dashHistMonth');
+        if (!modeEl || !dateEl || !monthEl) return;
+        if (!dateEl.value) dateEl.value = todayISO();
+        if (!monthEl.value) monthEl.value = document.getElementById('dashMonthPicker')?.value || monthISO();
+        const mode = modeEl.value;
+        dateEl.classList.toggle('hidden', mode !== 'daily');
+        monthEl.classList.toggle('hidden', mode !== 'monthly');
+        const list = (mode === 'daily'
+          ? state.transactions.filter(tx => tx.date === dateEl.value)
+          : state.transactions.filter(tx => tx.date.startsWith(monthEl.value))
+        ).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+        const sumEl = document.getElementById('dashHistorySummary');
+        if (sumEl) {
+          const sumComm = list.reduce((s, x) => s + parseNum(x.commission), 0);
+          sumEl.textContent = `${list.length} transaksi • Total komisi periode: ${fmtRp(sumComm)}`;
+        }
+        const body = document.getElementById('dashHistoryTableBody');
+        if (!body) return;
+        body.innerHTML = list.length ? list.slice(0, 120).map(tx => {
+          const src = getAccountById(tx.sourceId)?.name || '—';
+          const tgt = getAccountById(tx.targetId)?.name || '—';
+          return `
+            <tr class="hover:bg-slate-800/30">
+              <td class="py-2 pr-3 whitespace-nowrap text-slate-300">${esc(tx.date)} <span class="text-slate-500">${esc(tx.time)}</span></td>
+              <td class="py-2 pr-3 font-medium whitespace-nowrap">${esc(tx.typeName)}</td>
+              <td class="py-2 pr-3 font-semibold">${esc(tx.customer)}</td>
+              <td class="py-2 pr-3 text-slate-400 text-[11px]">${esc(src)} → ${esc(tgt)}</td>
+              <td class="py-2 pr-3 text-right tabular-nums text-rose-400">${tx.outAmount > 0 ? fmtRp(tx.outAmount) : '—'}</td>
+              <td class="py-2 pr-3 text-right tabular-nums text-emerald-400">${tx.inAmount > 0 ? fmtRp(tx.inAmount) : '—'}</td>
+              <td class="py-2 pr-3 text-right tabular-nums text-amber-400">${fmtRp(tx.commission)}</td>
+              <td class="py-2 text-center whitespace-nowrap">
+                <button data-dash-edit="${tx.id}" class="px-2 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold hover:bg-blue-500/25 mr-1">Edit</button>
+                <button data-dash-del="${tx.id}" class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold hover:bg-rose-500/25">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="8" class="py-6 text-center text-slate-500">Belum ada transaksi pada periode ini.</td></tr>`;
+
+        body.querySelectorAll('[data-dash-edit]').forEach(btn => btn.addEventListener('click', () => openEditTxById(btn.dataset.dashEdit)));
+        body.querySelectorAll('[data-dash-del]').forEach(btn => btn.addEventListener('click', () => deleteTxById(btn.dataset.dashDel, renderDashboard)));
+      }
+
       function renderDashboard() {
         recomputeLedger();
         const t = todayISO();
@@ -2156,16 +2458,25 @@
           else if (a.type === 'third_party') totalThirdParty += bal;
         });
 
+        const mPicker = document.getElementById('dashMonthPicker');
+        if (mPicker && !mPicker.value) mPicker.value = monthISO();
+        const selMonth = mPicker?.value || monthISO();
+
         const todayTxs = state.transactions.filter(tx => tx.date === t);
         const grossCommToday = todayTxs.reduce((s, tx) => s + parseNum(tx.commission), 0);
         const adjCommToday = state.commissionAdjustments.filter(a => a.date === t).reduce((s, a) => s + parseNum(a.amount), 0);
 
-        let inToday = 0, outToday = 0;
-        todayTxs.forEach(tx => {
+        const monthTxs = state.transactions.filter(tx => tx.date.startsWith(selMonth));
+        const grossCommMonth = monthTxs.reduce((s, tx) => s + parseNum(tx.commission), 0);
+        const adjCommMonth = state.commissionAdjustments.filter(a => a.date.startsWith(selMonth)).reduce((s, a) => s + parseNum(a.amount), 0);
+
+        let inMonth = 0, outMonth = 0, volumeMonth = 0;
+        monthTxs.forEach(tx => {
           const src = getAccountById(tx.sourceId);
           const tgt = getAccountById(tx.targetId);
-          if (src && isPersonalType(src.type)) outToday += parseNum(tx.outAmount);
-          if (tgt && isPersonalType(tgt.type)) inToday += parseNum(tx.inAmount);
+          if (src && isPersonalType(src.type)) outMonth += parseNum(tx.outAmount);
+          if (tgt && isPersonalType(tgt.type)) inMonth += parseNum(tx.inAmount);
+          volumeMonth += Math.max(parseNum(tx.outAmount), parseNum(tx.inAmount), parseNum(tx.thirdPartyAmount));
         });
 
         document.getElementById('kpiTotalBank').textContent = fmtRp(totalBank);
@@ -2174,10 +2485,15 @@
         document.getElementById('kpiTotalOverall').textContent = fmtRp(totalBank + totalCash);
         document.getElementById('kpiCommToday').textContent = fmtRp(grossCommToday - adjCommToday);
         document.getElementById('kpiTxTodayCount').textContent = `${todayTxs.length} transaksi hari ini`;
+        if (document.getElementById('kpiCommMonth')) document.getElementById('kpiCommMonth').textContent = fmtRp(grossCommMonth - adjCommMonth);
+        if (document.getElementById('kpiTxMonthCount')) document.getElementById('kpiTxMonthCount').textContent = `${monthTxs.length} transaksi (${selMonth})`;
+        if (document.getElementById('kpiTotalVolumeMonth')) document.getElementById('kpiTotalVolumeMonth').textContent = fmtRp(volumeMonth);
         document.getElementById('kpiTotalSavings').textContent = fmtRp(totalSavings);
         document.getElementById('kpiTotalThirdParty').textContent = fmtRp(totalThirdParty);
-        document.getElementById('kpiInToday').textContent = fmtRp(inToday);
-        document.getElementById('kpiOutToday').textContent = fmtRp(outToday);
+        document.getElementById('kpiInToday').textContent = fmtRp(inMonth);
+        if (document.getElementById('kpiInMonthNote')) document.getElementById('kpiInMonthNote').textContent = `Arus masuk bulan ${selMonth}`;
+        document.getElementById('kpiOutToday').textContent = fmtRp(outMonth);
+        if (document.getElementById('kpiOutMonthNote')) document.getElementById('kpiOutMonthNote').textContent = `Arus keluar bulan ${selMonth}`;
 
         document.getElementById('dashboardAccountsList').innerHTML = state.accounts.map(a => {
           const bal = ledger.balances[a.id] ?? 0;
@@ -2223,7 +2539,10 @@
           }).join('') : `<div class="col-span-full py-6 text-center text-xs text-slate-400">Belum ada akun ditambahkan. Klik <strong>Kelola Rekening</strong> untuk menambahkan rekening bank, bank digital, e-wallet, atau uang tunai.</div>`;
         }
 
+        renderDashboardHistory();
+        renderAccountsGridInto('txAllAccountsGrid', true);
         renderTrendChart();
+        lucide.createIcons();
       }
 
       function renderTrendChart() {
@@ -2347,6 +2666,7 @@
       }
 
       function renderTxFormOptions() {
+        renderAccountsGridInto('txAllAccountsGrid', true);
         recomputeLedger();
         if (!document.getElementById('txDate').value) document.getElementById('txDate').value = todayISO();
         if (!document.getElementById('txTime').value) document.getElementById('txTime').value = nowTime();
@@ -2560,8 +2880,8 @@
                 <button data-flag-tx="${tx.id}" class="p-1 rounded ${tx.flagged ? 'text-amber-400' : 'text-slate-600 hover:text-slate-300'}" title="Tandai"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
               </td>
               <td class="p-3 text-center whitespace-nowrap">
-                <button data-edit-tx="${tx.id}" class="p-1 rounded text-slate-400 hover:text-blue-400" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button data-del-tx="${tx.id}" class="p-1 rounded text-slate-400 hover:text-rose-400" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button data-edit-tx="${tx.id}" class="px-2 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold hover:bg-blue-500/25 mr-1">Edit</button>
+                <button data-del-tx="${tx.id}" class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold hover:bg-rose-500/25">Hapus</button>
               </td>
             </tr>
           `;
@@ -2756,6 +3076,53 @@
           `;
         }).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada data komisi.</td></tr>`;
 
+        // Rekap per Jenis Transaksi
+        const byType = {};
+        txs.forEach(tx => {
+          const tn = tx.typeName || 'Lainnya';
+          if (!byType[tn]) byType[tn] = { count: 0, comm: 0 };
+          byType[tn].count++;
+          byType[tn].comm += parseNum(tx.commission);
+        });
+        const typeRows = Object.entries(byType).sort((a, b) => b[1].comm - a[1].comm);
+        const byTypeBody = document.getElementById('commByTypeTableBody');
+        if (byTypeBody) {
+          byTypeBody.innerHTML = typeRows.length ? typeRows.map(([name, d]) => {
+            const pct = gross > 0 ? Math.round((d.comm / gross) * 100) : 0;
+            return `
+              <tr class="hover:bg-slate-800/30">
+                <td class="py-1.5 pr-3 font-medium">${esc(name)}</td>
+                <td class="py-1.5 pr-3 text-right tabular-nums">${d.count}</td>
+                <td class="py-1.5 pr-3 text-right tabular-nums font-bold text-amber-400">${fmtRp(d.comm)}</td>
+                <td class="py-1.5 text-right tabular-nums text-slate-400">${pct}%</td>
+              </tr>
+            `;
+          }).join('') : `<tr><td colspan="4" class="py-4 text-center text-slate-500">Belum ada transaksi pada periode ini.</td></tr>`;
+        }
+
+        // Riwayat Semua Komisi (Transaksi + Potongan Manual)
+        const allItems = [
+          ...txs.map(tx => ({ kind: 'tx', id: tx.id, date: tx.date, time: tx.time || '00:00', title: `${tx.typeName} — ${tx.customer}`, amount: parseNum(tx.commission), note: tx.note || '' })),
+          ...adjs.map(a => ({ kind: 'adj', id: a.id, date: a.date, time: '23:59', title: a.note || 'Potongan Komisi', amount: -parseNum(a.amount), note: 'Potongan manual' }))
+        ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+        const allCountEl = document.getElementById('commAllListCount');
+        if (allCountEl) allCountEl.textContent = `${allItems.length} item (${txs.length} transaksi, ${adjs.length} potongan)`;
+        const allListEl = document.getElementById('commAllList');
+        if (allListEl) {
+          allListEl.innerHTML = allItems.length ? allItems.map(it => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/50 border ${it.kind === 'adj' ? 'border-rose-500/25' : 'border-slate-800'}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${it.kind === 'adj' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${it.kind === 'adj' ? 'Potongan' : 'Komisi'}</span>
+                  <span class="font-medium truncate">${esc(it.title)}</span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${esc(it.date)}${it.kind === 'tx' ? ' ' + esc(it.time) : ''}${it.note ? ' • ' + esc(it.note) : ''}</div>
+              </div>
+              <div class="font-bold tabular-nums shrink-0 ${it.amount < 0 ? 'text-rose-400' : it.amount > 0 ? 'text-amber-400' : 'text-slate-500'}">${it.amount > 0 ? '+' : ''}${fmtRp(it.amount)}</div>
+            </div>
+          `).join('') : `<div class="text-slate-500 py-2">Belum ada riwayat komisi pada periode ini.</div>`;
+        }
+
         const adjList = document.getElementById('commAdjList');
         adjList.innerHTML = adjs.length ? [...adjs].reverse().map(a => `
           <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/50 border border-slate-800">
@@ -2843,15 +3210,40 @@
         });
         muts.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
-        document.getElementById('savingsHistoryList').innerHTML = muts.length ? muts.map(m => `
+        // Populate manual deposit & withdraw selects
+        const nonSavAccs = state.accounts.filter(a => a.type === 'bank' || a.type === 'cash');
+        const depSrc = document.getElementById('savDepSourceId');
+        const depTgt = document.getElementById('savDepTargetId');
+        const wdSrc = document.getElementById('savWdSourceId');
+        const wdTgt = document.getElementById('savWdTargetId');
+        const depDate = document.getElementById('savDepDate');
+        const wdDate = document.getElementById('savWdDate');
+        if (depDate && !depDate.value) depDate.value = todayISO();
+        if (wdDate && !wdDate.value) wdDate.value = todayISO();
+        const optNonSav = nonSavAccs.map(a => `<option value="${a.id}">${esc(a.name)} (${fmtRp(ledger.balances[a.id] ?? 0)})</option>`).join('');
+        const optSav = savAccs.map(a => `<option value="${a.id}">${esc(a.name)} (${fmtRp(ledger.balances[a.id] ?? 0)})</option>`).join('');
+        if (depSrc) depSrc.innerHTML = optNonSav || `<option value="">Belum ada rekening</option>`;
+        if (depTgt) depTgt.innerHTML = optSav || `<option value="">Belum ada tabungan</option>`;
+        if (wdSrc) wdSrc.innerHTML = optSav || `<option value="">Belum ada tabungan</option>`;
+        if (wdTgt) wdTgt.innerHTML = optNonSav || `<option value="">Belum ada rekening</option>`;
+
+        const histBox = document.getElementById('savingsHistoryList');
+        histBox.innerHTML = muts.length ? muts.map(m => `
           <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-medium">${esc(m.label)}</div>
-              <div class="text-[10px] text-slate-400">${esc(m.date)} ${esc(m.time)} • ${esc(m.accName)}</div>
+            <div class="min-w-0">
+              <div class="font-medium truncate">${esc(m.label)}</div>
+              <div class="text-[10px] text-slate-400">${esc(m.date)} ${esc(m.time)} • ${esc(m.accName)}${m.note ? ' • ' + esc(m.note) : ''}</div>
             </div>
-            <div class="font-bold tabular-nums ${m.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.delta >= 0 ? '+' : ''}${fmtRp(m.delta)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="font-bold tabular-nums ${m.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.delta >= 0 ? '+' : ''}${fmtRp(m.delta)}</div>
+              <button data-sav-edit="${m.txId}" class="px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold">Edit</button>
+              <button data-sav-del="${m.txId}" class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold">Hapus</button>
+            </div>
           </div>
         `).join('') : `<div class="text-xs text-slate-500">Belum ada riwayat masuk/keluar tabungan.</div>`;
+
+        histBox.querySelectorAll('[data-sav-edit]').forEach(btn => btn.addEventListener('click', () => openEditTxById(btn.dataset.savEdit)));
+        histBox.querySelectorAll('[data-sav-del]').forEach(btn => btn.addEventListener('click', () => deleteTxById(btn.dataset.savDel, renderSavings)));
 
         lucide.createIcons();
       }
@@ -3772,7 +4164,8 @@
               name: a.name || 'Rekening',
               type,
               brand: detectBrandFromName(a.name, a.kind),
-              initialBalance: currentBal - txNet
+              initialBalance: currentBal - txNet,
+              lastResetMonth: a.last_reset_month || (type === 'third_party' ? monthISO() : '')
             };
           });
 
@@ -4039,6 +4432,108 @@ exception when duplicate_object then null; end $$;`;
           });
         });
 
+
+        // Dashboard month picker & history filters
+        function shiftMonthValue(ym, delta) {
+          const [y, m] = (ym || monthISO()).split('-').map(Number);
+          const d = new Date(y, (m - 1) + delta, 1);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        document.getElementById('dashMonthPicker')?.addEventListener('change', () => {
+          const m = document.getElementById('dashMonthPicker').value || monthISO();
+          const dm = document.getElementById('dashHistMonth');
+          if (dm) dm.value = m;
+          renderDashboard();
+        });
+        document.getElementById('btnDashPrevMonth')?.addEventListener('click', () => {
+          const el = document.getElementById('dashMonthPicker');
+          if (!el) return;
+          el.value = shiftMonthValue(el.value, -1);
+          const dm = document.getElementById('dashHistMonth');
+          if (dm) dm.value = el.value;
+          renderDashboard();
+        });
+        document.getElementById('btnDashNextMonth')?.addEventListener('click', () => {
+          const el = document.getElementById('dashMonthPicker');
+          if (!el) return;
+          el.value = shiftMonthValue(el.value, 1);
+          const dm = document.getElementById('dashHistMonth');
+          if (dm) dm.value = el.value;
+          renderDashboard();
+        });
+        document.getElementById('dashHistMode')?.addEventListener('change', renderDashboardHistory);
+        document.getElementById('dashHistDate')?.addEventListener('change', renderDashboardHistory);
+        document.getElementById('dashHistMonth')?.addEventListener('change', renderDashboardHistory);
+
+        // Savings manual deposit & withdraw forms
+        const savDepAmt = document.getElementById('savDepAmount');
+        if (savDepAmt) bindCurrencyInput(savDepAmt);
+        const savWdAmt = document.getElementById('savWdAmount');
+        if (savWdAmt) bindCurrencyInput(savWdAmt);
+
+        document.getElementById('savingsDepositForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const date = document.getElementById('savDepDate').value || todayISO();
+          const amount = parseNum(document.getElementById('savDepAmount').value);
+          const sourceId = document.getElementById('savDepSourceId').value;
+          const targetId = document.getElementById('savDepTargetId').value;
+          const note = document.getElementById('savDepNote').value.trim();
+          if (!sourceId || !targetId || amount <= 0) {
+            showToast('Pilih rekening sumber, tabungan tujuan, dan nominal lebih dari 0.', 'error');
+            return;
+          }
+          const now = new Date();
+          state.transactions.push({
+            id: uid('tx'),
+            date,
+            time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+            typeId: 'tabungan',
+            typeName: 'Setoran Tabungan Manual',
+            customer: 'Tabungan Manual',
+            sourceId, targetId,
+            outAmount: amount, inAmount: amount,
+            thirdPartyId: '', thirdPartyAmount: 0, thirdPartyCoverDiff: false,
+            commission: 0, note, flagged: false, createdAt: Date.now()
+          });
+          document.getElementById('savDepAmount').value = '';
+          document.getElementById('savDepNote').value = '';
+          saveState();
+          recomputeLedger();
+          renderSavings();
+          showToast('Setoran tabungan manual berhasil dicatat!');
+        });
+
+        document.getElementById('savingsWithdrawForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const date = document.getElementById('savWdDate').value || todayISO();
+          const amount = parseNum(document.getElementById('savWdAmount').value);
+          const sourceId = document.getElementById('savWdSourceId').value;
+          const targetId = document.getElementById('savWdTargetId').value;
+          const note = document.getElementById('savWdNote').value.trim();
+          if (!sourceId || !targetId || amount <= 0) {
+            showToast('Pilih tabungan sumber, rekening tujuan, dan nominal lebih dari 0.', 'error');
+            return;
+          }
+          const now = new Date();
+          state.transactions.push({
+            id: uid('tx'),
+            date,
+            time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+            typeId: 'tabungan',
+            typeName: 'Ambil / Kirim Tabungan',
+            customer: 'Ambil Tabungan',
+            sourceId, targetId,
+            outAmount: amount, inAmount: amount,
+            thirdPartyId: '', thirdPartyAmount: 0, thirdPartyCoverDiff: false,
+            commission: 0, note, flagged: false, createdAt: Date.now()
+          });
+          document.getElementById('savWdAmount').value = '';
+          document.getElementById('savWdNote').value = '';
+          saveState();
+          recomputeLedger();
+          renderSavings();
+          showToast('Pengiriman dari tabungan ke rekening berhasil dicatat!');
+        });
 
         // Auto-sync cloud loop every 8s when visible + instant sync on tab focus
         setInterval(() => {
