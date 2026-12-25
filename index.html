@@ -1448,6 +1448,7 @@
       const SB_SESSION_KEY = 'brilink_rahmani_sb_session';
       let sbPushTimer = null;
       let isSyncing = false;
+      let suppressAutoPullUntil = 0;
 
       function getSbSession() {
         try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch (e) { return null; }
@@ -1568,6 +1569,98 @@
         } catch (e) {}
       }
 
+      async function sbClearTable(table, url, headers) {
+        const uid = headers.userId;
+        const filter = uid ? `?user_id=eq.${encodeURIComponent(uid)}` : `?id=neq.__none__`;
+        const res = await fetch(`${url}/rest/v1/${table}${filter}`, {
+          method: 'DELETE',
+          headers: {
+            apikey: headers.apikey,
+            Authorization: headers.Authorization
+          }
+        });
+        if (!res.ok && res.status !== 404) {
+          let detail = '';
+          try { const j = await res.json(); detail = j.message || j.hint || ''; } catch (e) {}
+          throw new Error(`Hapus ${table}: HTTP ${res.status} ${detail}`);
+        }
+      }
+
+      async function replaceAllInSupabase() {
+        const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
+        const headers = await sbAuthHeaders();
+        if (!url || !headers) return false;
+        // Tunggu jika sinkronisasi sebelumnya masih berjalan
+        let waitCount = 0;
+        while (isSyncing && waitCount < 30) {
+          await new Promise(r => setTimeout(r, 200));
+          waitCount++;
+        }
+        isSyncing = true;
+        suppressAutoPullUntil = Date.now() + 45000;
+        try {
+          // Hapus data lama HANYA di tabel khusus brilink_* (urutan aman FK)
+          await sbClearTable('brilink_transactions', url, headers);
+          await sbClearTable('brilink_commission_adjustments', url, headers);
+          await sbClearTable('brilink_savings_rules', url, headers);
+          await sbClearTable('brilink_customers', url, headers);
+          await sbClearTable('brilink_tx_types', url, headers);
+          await sbClearTable('brilink_accounts', url, headers);
+
+          const uidVal = headers.userId || undefined;
+          const withUser = (obj) => uidVal ? { ...obj, user_id: uidVal } : obj;
+
+          await sbUpsertTable('brilink_accounts', state.accounts.map(a => withUser({
+            id: a.id, name: a.name, type: a.type, brand: a.brand || 'BRI', initial_balance: parseNum(a.initialBalance)
+          })), url, headers);
+
+          await sbUpsertTable('brilink_tx_types', state.txTypes.map(t => withUser({
+            id: t.id, name: t.name,
+            default_source_id: t.defaultSourceId || null,
+            default_target_id: t.defaultTargetId || null,
+            default_third_party_id: t.defaultThirdPartyId || null,
+            default_comm: parseNum(t.defaultComm),
+            is_tarik_tunai: !!t.isTarikTunai
+          })), url, headers);
+
+          await sbUpsertTable('brilink_customers', state.customers.map(c => withUser({
+            id: 'cust_' + btoa(unescape(encodeURIComponent(c.toLowerCase()))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 40),
+            name: c
+          })), url, headers);
+
+          await sbUpsertTable('brilink_transactions', state.transactions.map(tx => withUser({
+            id: tx.id, date: tx.date, time: tx.time || '00:00',
+            type_id: tx.typeId || null, type_name: tx.typeName,
+            customer: tx.customer || 'Nasabah',
+            source_id: tx.sourceId || null, target_id: tx.targetId || null,
+            out_amount: parseNum(tx.outAmount), in_amount: parseNum(tx.inAmount),
+            third_party_id: tx.thirdPartyId || null, third_party_amount: parseNum(tx.thirdPartyAmount),
+            third_party_cover_diff: !!tx.thirdPartyCoverDiff,
+            commission: parseNum(tx.commission), note: tx.note || '',
+            flagged: !!tx.flagged, created_at: tx.createdAt || Date.now()
+          })), url, headers);
+
+          await sbUpsertTable('brilink_commission_adjustments', state.commissionAdjustments.map(a => withUser({
+            id: a.id, date: a.date, amount: parseNum(a.amount), note: a.note || ''
+          })), url, headers);
+
+          await sbUpsertTable('brilink_savings_rules', state.savingsRules.map(r => withUser({
+            id: r.id, name: r.name, source_id: r.sourceId, target_id: r.targetId,
+            amount: parseNum(r.amount), active: !!r.active, last_run_date: r.lastRunDate || null
+          })), url, headers);
+
+          setSyncBadge('Supabase Aktif', true);
+          showToast('Data lama dihapus! Hanya data terbaru yang tersimpan di Supabase.');
+          return true;
+        } catch (err) {
+          setSyncBadge('Gagal Sinkron', false);
+          showToast(`Gagal ganti data di Supabase: ${err.message}`, 'error');
+          return false;
+        } finally {
+          isSyncing = false;
+        }
+      }
+
       async function pushAllToSupabase(silent = false) {
         const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
         const headers = await sbAuthHeaders();
@@ -1659,6 +1752,8 @@
         const headers = await sbAuthHeaders();
         if (!url || !headers) return false;
         if (isSyncing) return false;
+        if (silent && (sbPushTimer || Date.now() < suppressAutoPullUntil)) return false;
+        const pullStartedAt = Date.now();
         isSyncing = true;
         try {
           const [accs, types, custs, txs, adjs, rules] = await Promise.all([
@@ -1677,6 +1772,9 @@
             return false;
           }
 
+          if (silent && (sbPushTimer || pullStartedAt < suppressAutoPullUntil)) {
+            return false;
+          }
           state.accounts = accs.map(a => ({
             id: a.id, name: a.name, type: a.type, brand: a.brand || 'BRI', initialBalance: parseNum(a.initial_balance)
           }));
@@ -1732,8 +1830,9 @@
       function scheduleCloudPush() {
         const sess = getSbSession();
         if (!state.settings?.supabaseUrl || !state.settings?.supabaseKey || !sess?.access_token) return;
+        suppressAutoPullUntil = Date.now() + 20000;
         if (sbPushTimer) clearTimeout(sbPushTimer);
-        sbPushTimer = setTimeout(() => { pushAllToSupabase(true); }, 650);
+        sbPushTimer = setTimeout(() => { sbPushTimer = null; pushAllToSupabase(true); }, 650);
       }
 
 
@@ -3721,15 +3820,21 @@
               } else {
                 throw new Error('Format tidak valid');
               }
-              saveState(true);
+              if (sbPushTimer) { clearTimeout(sbPushTimer); sbPushTimer = null; }
+              suppressAutoPullUntil = Date.now() + 30000;
+              saveState(false);
               applyTheme();
               recomputeLedger();
               renderSettings();
               renderDashboard();
               const msg = isLovable
-                ? `Backup Lovable dipulihkan! ${state.accounts.length} rekening, ${state.transactions.length} transaksi, ${state.commissionAdjustments.length} potongan komisi.`
+                ? `Backup Lovable dipulihkan! ${state.accounts.length} rekening, ${state.txTypes.length} jenis, ${state.transactions.length} transaksi, ${state.commissionAdjustments.length} potongan komisi.`
                 : `Backup JSON dipulihkan! ${state.accounts.length} rekening, ${state.transactions.length} transaksi.`;
               showToast(msg);
+              const sess = getSbSession();
+              if (state.settings?.supabaseUrl && state.settings?.supabaseKey && sess?.access_token) {
+                setTimeout(() => { replaceAllInSupabase(); }, 300);
+              }
             } catch (err) {
               showToast('File backup tidak valid.', 'error');
             } finally {
