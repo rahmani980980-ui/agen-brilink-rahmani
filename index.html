@@ -425,6 +425,20 @@
             </div>
           </div>
 
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Semua Akun &amp; Saldo Realtime</h3>
+                <p class="text-[11px] text-slate-400">Menampilkan seluruh rekening bank, bank digital, e-wallet, uang tunai, tabungan &amp; rekening ketiga.</p>
+              </div>
+              <div class="flex gap-2">
+                <button data-goto="transaksi" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Menu Transaksi</button>
+                <button data-goto="rekening" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/35 text-blue-300 text-xs font-semibold">Kelola Rekening</button>
+              </div>
+            </div>
+            <div id="dashboardAllAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="surface-card p-4 lg:col-span-2">
               <div class="flex items-center justify-between mb-3">
@@ -446,6 +460,10 @@
               <div id="dashboardAccountsList" class="space-y-2.5 overflow-y-auto scrollbar-thin max-h-64 pr-1"></div>
             </div>
           </div>
+
+
+
+
 
           <!-- Riwayat Transaksi di Dashboard (Harian / Bulanan + Edit & Hapus) -->
           <div class="surface-card p-4 space-y-3">
@@ -482,24 +500,21 @@
               </table>
             </div>
           </div>
-
-          <div class="surface-card p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold">Semua Akun &amp; Saldo Realtime</h3>
-                <p class="text-[11px] text-slate-400">Menampilkan seluruh rekening bank, bank digital, e-wallet, uang tunai, tabungan &amp; rekening ketiga.</p>
-              </div>
-              <div class="flex gap-2">
-                <button data-goto="transaksi" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Menu Transaksi</button>
-                <button data-goto="rekening" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/35 text-blue-300 text-xs font-semibold">Kelola Rekening</button>
-              </div>
-            </div>
-            <div id="dashboardAllAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
         </section>
 
         <!-- TAB: TAMBAH TRANSAKSI (LAYOUT 2 KOLOM SESUAI REFERENSI) -->
         <section id="tab-transaksi" class="tab-panel hidden space-y-4">
+          <!-- Data Semua Akun Saya di Menu Transaksi -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Semua Akun Saya &amp; Saldo Realtime</h3>
+                <p class="text-[11px] text-slate-400">Pantau langsung saldo seluruh bank, e-wallet, uang tunai, tabungan &amp; rekening ketiga saat mencatat transaksi.</p>
+              </div>
+              <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
+            </div>
+            <div id="txAllAccountsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+          </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <!-- LEFT: INPUT FORM -->
             <div class="surface-card p-4 sm:p-5 lg:col-span-5">
@@ -656,17 +671,7 @@
             </div>
           </div>
 
-          <!-- Data Semua Akun Saya di Menu Transaksi -->
-          <div class="surface-card p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold">Semua Akun Saya &amp; Saldo Realtime</h3>
-                <p class="text-[11px] text-slate-400">Pantau langsung saldo seluruh bank, e-wallet, uang tunai, tabungan &amp; rekening ketiga saat mencatat transaksi.</p>
-              </div>
-              <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
-            </div>
-            <div id="txAllAccountsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
-          </div>
+
         </section>
 
         <!-- TAB: PENGELOLAAN REKENING -->
@@ -1664,35 +1669,68 @@
         }
       }
 
-      async function sbRefreshTokenIfNeeded() {
+      let sbRefreshPromise = null;
+
+      async function sbRefreshTokenIfNeeded(force = false) {
+        if (sbRefreshPromise) return sbRefreshPromise;
         const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
         const key = (state.settings?.supabaseKey || '').trim();
         const sess = getSbSession();
         if (!url || !key || !sess) return null;
         const now = Math.floor(Date.now() / 1000);
-        if (sess.access_token && sess.expires_at && sess.expires_at - 60 > now) return sess;
-        if (!sess.refresh_token) return sess.access_token ? sess : null;
-        try {
-          const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: key },
-            body: JSON.stringify({ refresh_token: sess.refresh_token })
-          });
-          if (!res.ok) return sess.access_token ? sess : null;
-          const data = await res.json();
-          const next = {
-            access_token: data.access_token,
-            refresh_token: data.refresh_token || sess.refresh_token,
-            expires_at: data.expires_at || (now + (data.expires_in || 3600)),
-            user_id: data.user?.id || sess.user_id,
-            email: data.user?.email || sess.email
-          };
-          saveSbSession(next);
-          return next;
-        } catch (e) {
+        // Perpanjang otomatis 5 menit sebelum kedaluwarsa (single-flight agar refresh_token tidak bentrok)
+        if (!force && sess.access_token && sess.expires_at && sess.expires_at - 300 > now) return sess;
+        if (!sess.refresh_token) {
+          if (sess.expires_at && sess.expires_at <= now) {
+            saveSbSession(null);
+            updateSyncStatusUI();
+            return null;
+          }
           return sess.access_token ? sess : null;
         }
+        sbRefreshPromise = (async () => {
+          try {
+            const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', apikey: key },
+              body: JSON.stringify({ refresh_token: sess.refresh_token })
+            });
+            if (!res.ok) {
+              // Hanya hapus sesi jika server benar-benar menolak refresh token (400/401)
+              if (res.status === 400 || res.status === 401) {
+                saveSbSession(null);
+                updateSyncStatusUI();
+                setSyncBadge('Perlu Login Ulang', false);
+                return null;
+              }
+              return sess.access_token ? sess : null;
+            }
+            const data = await res.json();
+            const next = {
+              access_token: data.access_token,
+              refresh_token: data.refresh_token || sess.refresh_token,
+              expires_at: data.expires_at || (now + (data.expires_in || 3600)),
+              user_id: data.user?.id || sess.user_id,
+              email: data.user?.email || sess.email
+            };
+            saveSbSession(next);
+            setSyncBadge('Supabase Aktif', true);
+            return next;
+          } catch (e) {
+            return sess.access_token ? sess : null;
+          } finally {
+            sbRefreshPromise = null;
+          }
+        })();
+        return sbRefreshPromise;
       }
+
+      // Perpanjang sesi otomatis di latar belakang tiap 10 menit selama aplikasi terbuka
+      setInterval(() => {
+        if (state.settings?.supabaseUrl && state.settings?.supabaseKey && getSbSession()?.refresh_token) {
+          sbRefreshTokenIfNeeded(false);
+        }
+      }, 10 * 60 * 1000);
 
       async function sbAuthHeaders() {
         const key = (state.settings?.supabaseKey || '').trim();
@@ -1990,9 +2028,20 @@
           const activeTab = localStorage.getItem(LAST_TAB_KEY) || 'dashboard';
           if (!isLocked) switchTab(TAB_TITLES[activeTab] ? activeTab : 'dashboard');
           setSyncBadge('Supabase Aktif', true);
+          if (typeof window.runAutoSavingsIfDue === 'function') setTimeout(() => window.runAutoSavingsIfDue(true), 400);
           if (!silent) showToast(`Berhasil tarik data cloud: ${state.accounts.length} rekening, ${state.transactions.length} transaksi.`);
           return true;
         } catch (err) {
+          if (String(err.message || '').includes('401')) {
+            const refreshed = await sbRefreshTokenIfNeeded(true);
+            if (refreshed?.access_token) {
+              isSyncing = false;
+              return pullAllFromSupabase(silent);
+            }
+            setSyncBadge('Perlu Login Ulang', false);
+            if (!silent) showToast('Sesi Supabase habis. Masukkan password sekali lagi lalu klik Hubungkan & Sinkron.', 'error');
+            return false;
+          }
           setSyncBadge('Perlu Cek Cloud', false);
           if (!silent) showToast(`Gagal tarik dari Supabase: ${err.message}`, 'error');
           return false;
@@ -2679,10 +2728,7 @@
         if (srcId) setSelectedAccount('txSourceId', 'txSourceDisplay', srcId);
         if (tgtId) setSelectedAccount('txTargetId', 'txTargetDisplay', tgtId);
         if (k3Id) setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', k3Id);
-        else {
-          const defaultK3 = state.accounts.find(a => a.type === 'third_party');
-          if (defaultK3) setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', defaultK3.id);
-        }
+        else setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
         updateTxLivePreview();
       }
 
@@ -2699,6 +2745,7 @@
         document.getElementById('txOutAmount').value = '';
         document.getElementById('txInAmount').value = '';
         document.getElementById('txCommission').value = '';
+        setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
         document.getElementById('txThirdPartyAmount').value = '';
         document.getElementById('txUseThirdParty').checked = false;
         document.getElementById('txProtectPersonalBalance').checked = false;
@@ -2722,8 +2769,13 @@
         chk.checked = !!tt.isTarikTunai;
         document.getElementById('thirdPartyFields').classList.toggle('hidden', !chk.checked);
         if (chk.checked) {
-          const defK3 = tt.defaultThirdPartyId || state.accounts.find(a => a.type === 'third_party')?.id || '';
-          setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', defK3);
+          // Hanya gunakan rekening ketiga default yang memang diatur di Pengaturan Jenis Transaksi
+          setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', tt.defaultThirdPartyId || '');
+          document.getElementById('txProtectPersonalBalance').checked = false;
+        } else {
+          // Pastikan rekening ketiga benar-benar KOSONG jika tidak diaktifkan di Pengaturan Jenis Transaksi
+          setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
+          document.getElementById('txThirdPartyAmount').value = '';
           document.getElementById('txProtectPersonalBalance').checked = false;
         }
         updateTxLivePreview();
@@ -2879,9 +2931,9 @@
               <td class="p-3 text-center">
                 <button data-flag-tx="${tx.id}" class="p-1 rounded ${tx.flagged ? 'text-amber-400' : 'text-slate-600 hover:text-slate-300'}" title="Tandai"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
               </td>
-              <td class="p-3 text-center whitespace-nowrap">
-                <button data-edit-tx="${tx.id}" class="px-2 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold hover:bg-blue-500/25 mr-1">Edit</button>
-                <button data-del-tx="${tx.id}" class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold hover:bg-rose-500/25">Hapus</button>
+              <td class="p-3 text-center whitespace-nowrap sticky right-0 bg-[#0b1222]/95 border-l border-slate-800/80">
+                <button data-edit-tx="${tx.id}" class="px-2 py-1 rounded bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[10px] font-bold hover:bg-blue-500/30 mr-1">Edit</button>
+                <button data-del-tx="${tx.id}" class="px-2 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[10px] font-bold hover:bg-rose-500/30">Hapus</button>
               </td>
             </tr>
           `;
@@ -3084,7 +3136,7 @@
           byType[tn].count++;
           byType[tn].comm += parseNum(tx.commission);
         });
-        const typeRows = Object.entries(byType).sort((a, b) => b[1].comm - a[1].comm);
+        const typeRows = Object.entries(byType).filter(([, d]) => d.comm > 0).sort((a, b) => b[1].comm - a[1].comm);
         const byTypeBody = document.getElementById('commByTypeTableBody');
         if (byTypeBody) {
           byTypeBody.innerHTML = typeRows.length ? typeRows.map(([name, d]) => {
@@ -3101,12 +3153,13 @@
         }
 
         // Riwayat Semua Komisi (Transaksi + Potongan Manual)
+        const commOnlyTxs = txs.filter(tx => parseNum(tx.commission) > 0);
         const allItems = [
-          ...txs.map(tx => ({ kind: 'tx', id: tx.id, date: tx.date, time: tx.time || '00:00', title: `${tx.typeName} — ${tx.customer}`, amount: parseNum(tx.commission), note: tx.note || '' })),
+          ...commOnlyTxs.map(tx => ({ kind: 'tx', id: tx.id, date: tx.date, time: tx.time || '00:00', title: `${tx.typeName} — ${tx.customer}`, amount: parseNum(tx.commission), note: tx.note || '' })),
           ...adjs.map(a => ({ kind: 'adj', id: a.id, date: a.date, time: '23:59', title: a.note || 'Potongan Komisi', amount: -parseNum(a.amount), note: 'Potongan manual' }))
         ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
         const allCountEl = document.getElementById('commAllListCount');
-        if (allCountEl) allCountEl.textContent = `${allItems.length} item (${txs.length} transaksi, ${adjs.length} potongan)`;
+        if (allCountEl) allCountEl.textContent = `${allItems.length} item (${commOnlyTxs.length} komisi > 0, ${adjs.length} potongan)`;
         const allListEl = document.getElementById('commAllList');
         if (allListEl) {
           allListEl.innerHTML = allItems.length ? allItems.map(it => `
@@ -3756,7 +3809,7 @@
           const targetId = document.getElementById('txTargetId').value;
           const { nominal, outAmt: outAmount, inAmt: inAmount } = getEffectiveTxAmounts();
           const commission = parseNum(document.getElementById('txCommission').value);
-          const thirdPartyId = document.getElementById('txThirdPartyId').value || '';
+          const thirdPartyId = document.getElementById('txUseThirdParty').checked ? (document.getElementById('txThirdPartyId').value || '') : '';
           const useK3 = !!thirdPartyId;
           const thirdPartyAmount = useK3 ? (nominal > 0 ? nominal : Math.max(outAmount, inAmount)) : 0;
           const thirdPartyCoverDiff = useK3 ? document.getElementById('txProtectPersonalBalance').checked : false;
@@ -3941,27 +3994,42 @@
           closeModal('savingsRuleModal');
           renderSavings();
         });
-        document.getElementById('btnRunAutoSavingsNow').addEventListener('click', () => {
+        function runAutoSavingsIfDue(silent = true) {
           const today = todayISO();
           let ran = 0;
-          state.savingsRules.forEach(r => {
-            if (!r.active || r.amount <= 0 || r.lastRunDate === today) return;
+          (state.savingsRules || []).forEach(r => {
+            const last = String(r.lastRunDate || '').slice(0, 10);
+            const amt = parseNum(r.amount);
+            if (!r.active || amt <= 0 || last === today) return;
+            if (!getAccountById(r.sourceId) || !getAccountById(r.targetId)) return;
             state.transactions.push({
-              id: uid(), date: today, time: nowTime(), typeId: 'tt_tabungan',
-              typeName: `Tabungan Otomatis: ${r.name}`, customer: 'Sistem Tabungan',
+              id: uid('tx'), date: today, time: nowTime(), typeId: 'tabungan',
+              typeName: `Tabungan Otomatis: ${r.name}`, customer: 'Tabungan Otomatis Harian',
               sourceId: r.sourceId, targetId: r.targetId,
-              outAmount: r.amount, inAmount: r.amount, thirdPartyId: '', thirdPartyAmount: 0, thirdPartyCoverDiff: false,
+              outAmount: amt, inAmount: amt, thirdPartyId: '', thirdPartyAmount: 0, thirdPartyCoverDiff: false,
               commission: 0, note: 'Potongan harian otomatis', flagged: false, createdAt: Date.now()
             });
             r.lastRunDate = today;
             ran++;
           });
-          if (ran === 0) showToast('Semua aturan aktif sudah dijalankan hari ini.', 'info');
-          else {
-            saveState(); recomputeLedger(); renderSavings();
-            showToast(`${ran} potongan tabungan otomatis berhasil dijalankan.`);
+          if (ran > 0) {
+            saveState();
+            recomputeLedger();
+            if (typeof renderSavings === 'function') renderSavings();
+            if (typeof renderDashboard === 'function') renderDashboard();
+            showToast(`${ran} potongan tabungan otomatis hari ini berhasil dijalankan!`);
+          } else if (!silent) {
+            showToast('Semua aturan aktif sudah dijalankan hari ini.', 'info');
           }
-        });
+          return ran;
+        }
+        window.runAutoSavingsIfDue = runAutoSavingsIfDue;
+
+        document.getElementById('btnRunAutoSavingsNow').addEventListener('click', () => runAutoSavingsIfDue(false));
+
+        // Jalankan potongan otomatis saat aplikasi dibuka & cek setiap 60 detik
+        setTimeout(() => runAutoSavingsIfDue(true), 2000);
+        setInterval(() => runAutoSavingsIfDue(true), 60000);
 
         // Settings
         document.getElementById('settingAutoLock').addEventListener('change', e => {
@@ -4250,7 +4318,7 @@
         document.getElementById('btnSaveSupabase').addEventListener('click', async () => {
           const url = document.getElementById('sbUrl').value.trim().replace(/\/$/, '');
           const key = document.getElementById('sbKey').value.trim();
-          const email = (document.getElementById('sbEmail')?.value || '').trim();
+          const email = (document.getElementById('sbEmail')?.value || '').trim().toLowerCase();
           const password = document.getElementById('sbPassword')?.value || '';
           state.settings.supabaseUrl = url;
           state.settings.supabaseKey = key;
