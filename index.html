@@ -322,10 +322,12 @@
               <div class="text-xs font-bold text-slate-200">Ringkasan Saldo &amp; Performa Bulanan</div>
               <div class="text-[10px] text-slate-400">Pilih bulan untuk melihat total mutasi, komisi per bulan, dan total uang seluruhnya dalam 1 bulan.</div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnDashAllMonths" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-slate-300">Semua Bulan</button>
               <button type="button" id="btnDashPrevMonth" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs" title="Bulan sebelumnya">‹</button>
               <input type="month" id="dashMonthPicker" class="input-dark py-1.5 text-xs w-auto" />
               <button type="button" id="btnDashNextMonth" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs" title="Bulan berikutnya">›</button>
+              <span id="dashPeriodTxBadge" class="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">0 transaksi</span>
             </div>
           </div>
 
@@ -513,7 +515,7 @@
               </div>
               <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
             </div>
-            <div id="txAllAccountsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+            <div id="txAllAccountsGrid" class="flex sm:grid overflow-x-auto sm:overflow-visible pb-1.5 sm:pb-0 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 scrollbar-thin"></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <!-- LEFT: INPUT FORM -->
@@ -586,7 +588,7 @@
                 <!-- Rekening Sumber -->
                 <div class="relative">
                   <label class="block text-[11px] font-medium text-slate-300 mb-1">Rekening Sumber (saldonya berkurang)</label>
-                  <input type="text" id="txSourceDisplay" readonly placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer" />
+                  <input type="text" id="txSourceDisplay" placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer" />
                   <button type="button" id="btnToggleSourceDD" class="absolute right-2.5 top-[27px] text-slate-400 hover:text-white" tabindex="-1"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
                   <input type="hidden" id="txSourceId" />
                   <div id="txSourceDropdown" class="dropdown-list absolute left-0 right-0 mt-1 hidden"></div>
@@ -595,7 +597,7 @@
                 <!-- Rekening Tujuan -->
                 <div class="relative">
                   <label class="block text-[11px] font-medium text-slate-300 mb-1">Rekening Tujuan (saldonya bertambah)</label>
-                  <input type="text" id="txTargetDisplay" readonly placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer" />
+                  <input type="text" id="txTargetDisplay" placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer" />
                   <button type="button" id="btnToggleTargetDD" class="absolute right-2.5 top-[27px] text-slate-400 hover:text-white" tabindex="-1"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
                   <input type="hidden" id="txTargetId" />
                   <div id="txTargetDropdown" class="dropdown-list absolute left-0 right-0 mt-1 hidden"></div>
@@ -604,7 +606,7 @@
                 <!-- Rekening Nasabah (always visible, optional) -->
                 <div class="relative">
                   <label class="block text-[11px] font-medium text-orange-300 mb-1">Rekening Nasabah (opsional, saldo nasabah berkurang sesuai nominal)</label>
-                  <input type="text" id="txThirdPartyDisplay" readonly placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer border-orange-500/35" />
+                  <input type="text" id="txThirdPartyDisplay" placeholder="— Tidak dipilih —" class="input-dark py-2 text-xs pr-8 cursor-pointer border-orange-500/35" />
                   <button type="button" id="btnToggleK3DD" class="absolute right-2.5 top-[27px] text-slate-400 hover:text-white" tabindex="-1"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
                   <input type="hidden" id="txThirdPartyId" />
                   <input type="hidden" id="txThirdPartyAmount" value="" />
@@ -775,6 +777,21 @@
             <div class="text-right">
               <div class="text-[11px] text-slate-400">Saldo Awal → Saldo Akhir</div>
               <div id="mutationBalanceSummary" class="text-sm font-bold tabular-nums text-cyan-300">Rp0 → Rp0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="surface-card p-3.5 border-l-4 border-l-emerald-500">
+              <div class="text-[11px] text-slate-400">Total Saldo Masuk (Periode)</div>
+              <div id="mutTotalIn" class="text-lg font-extrabold tabular-nums text-emerald-400 mt-0.5">Rp0</div>
+            </div>
+            <div class="surface-card p-3.5 border-l-4 border-l-rose-500">
+              <div class="text-[11px] text-slate-400">Total Saldo Keluar (Periode)</div>
+              <div id="mutTotalOut" class="text-lg font-extrabold tabular-nums text-rose-400 mt-0.5">Rp0</div>
+            </div>
+            <div class="surface-card p-3.5 border-l-4 border-l-cyan-400">
+              <div class="text-[11px] text-slate-400">Selisih Bersih (Masuk − Keluar)</div>
+              <div id="mutTotalNet" class="text-lg font-extrabold tabular-nums text-cyan-300 mt-0.5">Rp0</div>
             </div>
           </div>
 
@@ -2427,7 +2444,7 @@
           const chipCls = a.type === 'savings' ? 'bg-purple-500/20 text-purple-300' : a.type === 'third_party' ? 'bg-orange-500/20 text-orange-300' : a.type === 'cash' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300';
           const typeName = a.type === 'savings' ? 'Tabungan' : a.type === 'third_party' ? 'Rek. ke-3 (Reset Bln)' : a.type === 'cash' ? 'Tunai' : 'Bank / E-Wallet';
           return `
-            <div class="${compact ? 'p-2.5' : 'p-3.5'} rounded-xl bg-slate-900/60 border ${borderCls} flex flex-col justify-between gap-2">
+            <div class="${compact ? 'p-2.5 min-w-[148px] shrink-0 sm:min-w-0' : 'p-3.5'} rounded-xl bg-slate-900/60 border ${borderCls} flex flex-col justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 ${brandBadgeHTML(a.brand)}
                 <div class="min-w-0">
@@ -2509,15 +2526,24 @@
 
         const mPicker = document.getElementById('dashMonthPicker');
         if (mPicker && !mPicker.value) mPicker.value = monthISO();
+        const isAllMonths = !!window._dashAllMonths;
         const selMonth = mPicker?.value || monthISO();
+        const periodLabel = isAllMonths ? 'Semua Bulan' : selMonth;
+        const allBtn = document.getElementById('btnDashAllMonths');
+        if (allBtn) {
+          allBtn.className = isAllMonths
+            ? 'px-3 py-1.5 rounded-lg bg-blue-600 border border-blue-500 text-white text-xs font-bold'
+            : 'px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-slate-300';
+        }
 
         const todayTxs = state.transactions.filter(tx => tx.date === t);
         const grossCommToday = todayTxs.reduce((s, tx) => s + parseNum(tx.commission), 0);
         const adjCommToday = state.commissionAdjustments.filter(a => a.date === t).reduce((s, a) => s + parseNum(a.amount), 0);
 
-        const monthTxs = state.transactions.filter(tx => tx.date.startsWith(selMonth));
+        const monthTxs = isAllMonths ? state.transactions : state.transactions.filter(tx => tx.date.startsWith(selMonth));
+        const monthAdjs = isAllMonths ? state.commissionAdjustments : state.commissionAdjustments.filter(a => a.date.startsWith(selMonth));
         const grossCommMonth = monthTxs.reduce((s, tx) => s + parseNum(tx.commission), 0);
-        const adjCommMonth = state.commissionAdjustments.filter(a => a.date.startsWith(selMonth)).reduce((s, a) => s + parseNum(a.amount), 0);
+        const adjCommMonth = monthAdjs.reduce((s, a) => s + parseNum(a.amount), 0);
 
         let inMonth = 0, outMonth = 0, volumeMonth = 0;
         monthTxs.forEach(tx => {
@@ -2534,15 +2560,16 @@
         document.getElementById('kpiTotalOverall').textContent = fmtRp(totalBank + totalCash);
         document.getElementById('kpiCommToday').textContent = fmtRp(grossCommToday - adjCommToday);
         document.getElementById('kpiTxTodayCount').textContent = `${todayTxs.length} transaksi hari ini`;
+        if (document.getElementById('dashPeriodTxBadge')) document.getElementById('dashPeriodTxBadge').textContent = `${monthTxs.length} transaksi (${periodLabel})`;
         if (document.getElementById('kpiCommMonth')) document.getElementById('kpiCommMonth').textContent = fmtRp(grossCommMonth - adjCommMonth);
-        if (document.getElementById('kpiTxMonthCount')) document.getElementById('kpiTxMonthCount').textContent = `${monthTxs.length} transaksi (${selMonth})`;
+        if (document.getElementById('kpiTxMonthCount')) document.getElementById('kpiTxMonthCount').textContent = `${monthTxs.length} transaksi (${periodLabel})`;
         if (document.getElementById('kpiTotalVolumeMonth')) document.getElementById('kpiTotalVolumeMonth').textContent = fmtRp(volumeMonth);
         document.getElementById('kpiTotalSavings').textContent = fmtRp(totalSavings);
         document.getElementById('kpiTotalThirdParty').textContent = fmtRp(totalThirdParty);
         document.getElementById('kpiInToday').textContent = fmtRp(inMonth);
-        if (document.getElementById('kpiInMonthNote')) document.getElementById('kpiInMonthNote').textContent = `Arus masuk bulan ${selMonth}`;
+        if (document.getElementById('kpiInMonthNote')) document.getElementById('kpiInMonthNote').textContent = `Arus masuk (${periodLabel})`;
         document.getElementById('kpiOutToday').textContent = fmtRp(outMonth);
-        if (document.getElementById('kpiOutMonthNote')) document.getElementById('kpiOutMonthNote').textContent = `Arus keluar bulan ${selMonth}`;
+        if (document.getElementById('kpiOutMonthNote')) document.getElementById('kpiOutMonthNote').textContent = `Arus keluar (${periodLabel})`;
 
         document.getElementById('dashboardAccountsList').innerHTML = state.accounts.map(a => {
           const bal = ledger.balances[a.id] ?? 0;
@@ -2732,28 +2759,44 @@
         updateTxLivePreview();
       }
 
-      function resetTxForm() {
+      function resetTxForm(keepType = false) {
         recomputeLedger();
         document.getElementById('txEditId').value = '';
         document.getElementById('txDate').value = todayISO();
         document.getElementById('txTime').value = nowTime();
-        document.getElementById('txTypeInput').value = '';
-        document.getElementById('txTypeId').value = '';
+        if (!keepType) {
+          document.getElementById('txTypeInput').value = '';
+          document.getElementById('txTypeId').value = '';
+          setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
+          document.getElementById('txUseThirdParty').checked = false;
+          document.getElementById('thirdPartyFields').classList.add('hidden');
+        } else {
+          // Segarkan saldo terbaru pada rekening sumber/tujuan/rek.3 yang tetap dipilih
+          const curSrc = document.getElementById('txSourceId').value;
+          const curTgt = document.getElementById('txTargetId').value;
+          const curK3 = document.getElementById('txThirdPartyId').value;
+          if (curSrc) setSelectedAccount('txSourceId', 'txSourceDisplay', curSrc);
+          if (curTgt) setSelectedAccount('txTargetId', 'txTargetDisplay', curTgt);
+          if (curK3 && document.getElementById('txUseThirdParty').checked) setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', curK3);
+        }
         document.getElementById('txCustomer').value = 'Nasabah';
         if (document.getElementById('txDateTime')) document.getElementById('txDateTime').value = '';
         if (document.getElementById('txNominal')) document.getElementById('txNominal').value = '';
         document.getElementById('txOutAmount').value = '';
         document.getElementById('txInAmount').value = '';
         document.getElementById('txCommission').value = '';
-        setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
         document.getElementById('txThirdPartyAmount').value = '';
-        document.getElementById('txUseThirdParty').checked = false;
         document.getElementById('txProtectPersonalBalance').checked = false;
-        document.getElementById('thirdPartyFields').classList.add('hidden');
         document.getElementById('txNote').value = 'Nasabah';
         document.getElementById('txFlagged').checked = false;
         document.getElementById('btnSaveTx').textContent = 'Simpan Transaksi (Enter)';
         updateTxLivePreview();
+        if (keepType) {
+          setTimeout(() => {
+            const nom = document.getElementById('txNominal');
+            if (nom) { nom.focus(); nom.select(); }
+          }, 60);
+        }
       }
 
       function applyTxTypeDefaults(tt) {
@@ -3054,6 +3097,16 @@
 
         const endBal = acc ? (ledger.balances[acc.id] ?? 0) : 0;
         const startBal = acc ? parseNum(acc.initialBalance) : 0;
+        const sumIn = muts.reduce((s, m) => s + (m.delta > 0 ? m.delta : 0), 0);
+        const sumOut = muts.reduce((s, m) => s + (m.delta < 0 ? Math.abs(m.delta) : 0), 0);
+        const sumNet = sumIn - sumOut;
+        if (document.getElementById('mutTotalIn')) document.getElementById('mutTotalIn').textContent = fmtRp(sumIn);
+        if (document.getElementById('mutTotalOut')) document.getElementById('mutTotalOut').textContent = fmtRp(sumOut);
+        if (document.getElementById('mutTotalNet')) {
+          const ne = document.getElementById('mutTotalNet');
+          ne.textContent = (sumNet >= 0 ? '+' : '') + fmtRp(sumNet);
+          ne.className = `text-lg font-extrabold tabular-nums mt-0.5 ${sumNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        }
         document.getElementById('mutationBalanceSummary').textContent = `${fmtRp(startBal)} → ${fmtRp(endBal)}`;
 
         const body = document.getElementById('mutationTableBody');
@@ -3139,17 +3192,60 @@
         const typeRows = Object.entries(byType).filter(([, d]) => d.comm > 0).sort((a, b) => b[1].comm - a[1].comm);
         const byTypeBody = document.getElementById('commByTypeTableBody');
         if (byTypeBody) {
-          byTypeBody.innerHTML = typeRows.length ? typeRows.map(([name, d]) => {
+          byTypeBody.innerHTML = typeRows.length ? typeRows.map(([name, d], idx) => {
             const pct = gross > 0 ? Math.round((d.comm / gross) * 100) : 0;
+            const detailTxs = txs
+              .filter(tx => (tx.typeName || 'Lainnya') === name && parseNum(tx.commission) > 0)
+              .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+            const detailRows = detailTxs.map(tx => `
+              <div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded bg-slate-950/60 border border-slate-800/70 text-[11px]">
+                <div class="min-w-0">
+                  <div class="font-medium text-slate-200 truncate">${esc(tx.customer || 'Nasabah')} <span class="text-slate-500 font-normal">• ${esc(tx.date)} ${esc(tx.time || '')}</span></div>
+                  <div class="text-[10px] text-slate-400">Nominal: ${fmtRp(Math.max(parseNum(tx.outAmount), parseNum(tx.inAmount)))}${tx.note ? ' • ' + esc(tx.note) : ''}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-bold text-amber-400 tabular-nums">+${fmtRp(tx.commission)}</span>
+                  <button type="button" data-comm-edit="${tx.id}" class="px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold">Edit</button>
+                </div>
+              </div>
+            `).join('');
             return `
-              <tr class="hover:bg-slate-800/30">
-                <td class="py-1.5 pr-3 font-medium">${esc(name)}</td>
-                <td class="py-1.5 pr-3 text-right tabular-nums">${d.count}</td>
-                <td class="py-1.5 pr-3 text-right tabular-nums font-bold text-amber-400">${fmtRp(d.comm)}</td>
-                <td class="py-1.5 text-right tabular-nums text-slate-400">${pct}%</td>
+              <tr class="hover:bg-slate-800/40 cursor-pointer" data-comm-type-toggle="${idx}">
+                <td class="py-2 pr-3 font-medium">
+                  <span class="inline-flex items-center gap-1.5 text-slate-100">
+                    <span class="text-blue-400 text-[10px]" data-comm-arrow="${idx}">▸</span>
+                    <span>${esc(name)}</span>
+                  </span>
+                </td>
+                <td class="py-2 pr-3 text-right tabular-nums">${detailTxs.length}</td>
+                <td class="py-2 pr-3 text-right tabular-nums font-bold text-amber-400">${fmtRp(d.comm)}</td>
+                <td class="py-2 text-right tabular-nums text-slate-400">${pct}%</td>
+              </tr>
+              <tr class="hidden" data-comm-type-panel="${idx}">
+                <td colspan="4" class="p-2 bg-slate-900/40">
+                  <div class="space-y-1.5 max-h-60 overflow-y-auto scrollbar-thin pr-1">${detailRows}</div>
+                </td>
               </tr>
             `;
-          }).join('') : `<tr><td colspan="4" class="py-4 text-center text-slate-500">Belum ada transaksi pada periode ini.</td></tr>`;
+          }).join('') : `<tr><td colspan="4" class="py-4 text-center text-slate-500">Belum ada transaksi berkomisi pada periode ini.</td></tr>`;
+
+          byTypeBody.querySelectorAll('[data-comm-type-toggle]').forEach(row => {
+            row.addEventListener('click', () => {
+              const i = row.dataset.commTypeToggle;
+              const panel = byTypeBody.querySelector(`[data-comm-type-panel="${i}"]`);
+              const arrow = byTypeBody.querySelector(`[data-comm-arrow="${i}"]`);
+              if (!panel) return;
+              const willShow = panel.classList.contains('hidden');
+              panel.classList.toggle('hidden', !willShow);
+              if (arrow) arrow.textContent = willShow ? '▾' : '▸';
+            });
+          });
+          byTypeBody.querySelectorAll('[data-comm-edit]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              openEditTxById(btn.dataset.commEdit);
+            });
+          });
         }
 
         // Riwayat Semua Komisi (Transaksi + Potongan Manual)
@@ -3673,14 +3769,30 @@
         // KEYBOARD DROPDOWNS FOR EVERY MENU IN TAMBAH TRANSAKSI
         attachKeyboardDropdown(
           'txTypeInput', 'txTypeDropdown', 'btnToggleTxTypeDD',
-          () => state.txTypes.map(tt => ({
-            id: tt.id,
-            label: tt.name,
-            searchText: tt.name,
-            rightText: tt.defaultComm ? `Komisi ${fmtRp(tt.defaultComm)}` : (tt.isTarikTunai ? 'Rek. ke-3' : ''),
-            rightClass: tt.isTarikTunai ? 'text-orange-300' : 'text-amber-300',
-            raw: tt
-          })),
+          () => {
+            const counts = {};
+            state.transactions.forEach(tx => {
+              const key = tx.typeId || tx.typeName || '';
+              if (key) counts[key] = (counts[key] || 0) + 1;
+              if (tx.typeName && tx.typeName !== key) counts[tx.typeName] = (counts[tx.typeName] || 0) + 1;
+            });
+            return [...state.txTypes]
+              .map(tt => ({
+                tt,
+                cnt: Math.max(counts[tt.id] || 0, counts[tt.name] || 0)
+              }))
+              .sort((a, b) => (b.cnt - a.cnt) || a.tt.name.localeCompare(b.tt.name))
+              .map(({ tt, cnt }) => ({
+                id: tt.id,
+                label: tt.name,
+                searchText: tt.name,
+                rightText: cnt > 0
+                  ? `${cnt}x`
+                  : (tt.defaultComm ? `Komisi ${fmtRp(tt.defaultComm)}` : (tt.isTarikTunai ? 'Rek. ke-3' : '')),
+                rightClass: cnt > 0 ? 'text-emerald-400 font-semibold' : (tt.isTarikTunai ? 'text-orange-300' : 'text-amber-300'),
+                raw: tt
+              }));
+          },
           item => applyTxTypeDefaults(item.raw),
           true
         );
@@ -3712,7 +3824,7 @@
             setSelectedAccount('txSourceId', 'txSourceDisplay', item.id);
             updateTxLivePreview();
           },
-          false
+          true
         );
 
         attachKeyboardDropdown(
@@ -3735,7 +3847,7 @@
             setSelectedAccount('txTargetId', 'txTargetDisplay', item.id);
             updateTxLivePreview();
           },
-          false
+          true
         );
 
         attachKeyboardDropdown(
@@ -3759,7 +3871,7 @@
             document.getElementById('txUseThirdParty').checked = !!item.id;
             updateTxLivePreview();
           },
-          false
+          true
         );
 
         // Live preview listeners
@@ -3846,7 +3958,7 @@
 
           saveState();
           recomputeLedger();
-          resetTxForm();
+          resetTxForm(true);
           renderInlineHistory();
         });
 
@@ -4507,7 +4619,12 @@ exception when duplicate_object then null; end $$;`;
           const d = new Date(y, (m - 1) + delta, 1);
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
+        document.getElementById('btnDashAllMonths')?.addEventListener('click', () => {
+          window._dashAllMonths = !window._dashAllMonths;
+          renderDashboard();
+        });
         document.getElementById('dashMonthPicker')?.addEventListener('change', () => {
+          window._dashAllMonths = false;
           const m = document.getElementById('dashMonthPicker').value || monthISO();
           const dm = document.getElementById('dashHistMonth');
           if (dm) dm.value = m;
