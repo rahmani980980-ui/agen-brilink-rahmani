@@ -335,6 +335,7 @@
               <div class="text-[10px] text-slate-400">Pilih bulan untuk melihat total mutasi, komisi per bulan, dan total uang seluruhnya dalam 1 bulan.</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnDashThisMonth" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/35 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-300">Bulan Ini</button>
               <button type="button" id="btnDashAllMonths" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-slate-300">Semua Bulan</button>
               <button type="button" id="btnDashPrevMonth" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs" title="Bulan sebelumnya">‹</button>
               <input type="month" id="dashMonthPicker" class="input-dark py-1.5 text-xs w-auto" />
@@ -535,7 +536,21 @@
                 <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
               </div>
             </div>
-            <div id="txAllAccountsGrid" class="flex sm:grid overflow-x-auto sm:overflow-visible pb-1.5 sm:pb-0 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 scrollbar-thin"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pb-1">
+              <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-blue-500/30 flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Total Saldo Bank</span>
+                <strong id="txTopTotalBank" class="text-sm font-extrabold tabular-nums text-white">Rp0</strong>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-slate-900/70 border border-emerald-500/30 flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Total Uang Tunai</span>
+                <strong id="txTopTotalCash" class="text-sm font-extrabold tabular-nums text-emerald-400">Rp0</strong>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-gradient-to-r from-blue-950/70 to-emerald-950/50 border border-cyan-500/35 flex items-center justify-between">
+                <span class="text-[11px] text-slate-300 font-medium">Bank + Uang Tunai</span>
+                <strong id="txTopTotalOverall" class="text-sm font-extrabold tabular-nums text-cyan-300">Rp0</strong>
+              </div>
+            </div>
+<div id="txAllAccountsGrid" class="flex sm:grid overflow-x-auto sm:overflow-visible pb-1.5 sm:pb-0 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 scrollbar-thin"></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <!-- LEFT: INPUT FORM -->
@@ -2747,14 +2762,7 @@
         }
 
         renderDashboardHistory();
-        renderAccountsGridInto('txAllAccountsGrid', true);
-        {
-          const td = todayISO();
-          const gComm = state.transactions.filter(tx => tx.date === td).reduce((s, tx) => s + parseNum(tx.commission), 0);
-          const aComm = state.commissionAdjustments.filter(a => a.date === td).reduce((s, a) => s + parseNum(a.amount), 0);
-          const tcEl = document.getElementById('txTopCommToday');
-          if (tcEl) tcEl.textContent = fmtRp(gComm - aComm);
-        }
+        refreshTxTopSummary();
         renderTrendChart();
       }
 
@@ -2878,6 +2886,28 @@
         if ([...sel.options].some(o => o.value === curr)) sel.value = curr;
       }
 
+      function refreshTxTopSummary() {
+        renderAccountsGridInto('txAllAccountsGrid', true);
+        let tBank = 0, tCash = 0;
+        state.accounts.forEach(a => {
+          const b = ledger.balances[a.id] ?? 0;
+          if (a.type === 'bank') tBank += b;
+          else if (a.type === 'cash') tCash += b;
+        });
+        const tbEl = document.getElementById('txTopTotalBank');
+        const tcEl2 = document.getElementById('txTopTotalCash');
+        const toEl = document.getElementById('txTopTotalOverall');
+        if (tbEl) tbEl.textContent = fmtRp(tBank);
+        if (tcEl2) tcEl2.textContent = fmtRp(tCash);
+        if (toEl) toEl.textContent = fmtRp(tBank + tCash);
+
+        const td = todayISO();
+        const gComm = state.transactions.filter(tx => tx.date === td).reduce((s, tx) => s + parseNum(tx.commission), 0);
+        const aComm = state.commissionAdjustments.filter(a => a.date === td).reduce((s, a) => s + parseNum(a.amount), 0);
+        const tcEl = document.getElementById('txTopCommToday');
+        if (tcEl) tcEl.textContent = fmtRp(gComm - aComm);
+      }
+
       function renderTxFormOptions() {
         renderAccountsGridInto('txAllAccountsGrid', true);
         recomputeLedger();
@@ -2898,6 +2928,7 @@
 
       function resetTxForm(keepType = false) {
         recomputeLedger();
+        refreshTxTopSummary();
         document.getElementById('txEditId').value = '';
         document.getElementById('txDate').value = todayISO();
         document.getElementById('txTime').value = nowTime();
@@ -2978,6 +3009,8 @@
       }
 
       function updateTxLivePreview() {
+        recomputeLedger();
+        refreshTxTopSummary();
         recomputeLedger();
         const personalBefore = getPersonalTotal();
         const srcId = document.getElementById('txSourceId').value;
@@ -4864,6 +4897,15 @@ exception when duplicate_object then null; end $$;`;
           const d = new Date(y, (m - 1) + delta, 1);
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
+        document.getElementById('btnDashThisMonth')?.addEventListener('click', () => {
+          window._dashAllMonths = false;
+          const nowM = monthISO();
+          const mp = document.getElementById('dashMonthPicker');
+          if (mp) mp.value = nowM;
+          const dm = document.getElementById('dashHistMonth');
+          if (dm) dm.value = nowM;
+          renderDashboard();
+        });
         document.getElementById('btnDashAllMonths')?.addEventListener('click', () => {
           window._dashAllMonths = !window._dashAllMonths;
           renderDashboard();
