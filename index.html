@@ -308,6 +308,7 @@
 
         <div class="flex items-center gap-2">
           <span id="headerClock" class="hidden sm:inline-block text-xs text-slate-400 tabular-nums mr-2"></span>
+          <button type="button" id="btnQuickViewMode" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition" title="Ganti tampilan PC / Mobile / Auto">Mode: Auto</button>
           <span id="autoLockPill" class="hidden lg:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20">
             <i data-lucide="shield-check" class="w-3 h-3"></i>
             <span id="autoLockLabel">Kunci: 5 mnt</span>
@@ -1057,6 +1058,17 @@
                     <option value="dim">Terang Lembut (Non-Menyilaukan)</option>
                   </select>
                 </div>
+              <div class="col-span-full pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-semibold text-slate-200">Mode Tampilan (PC / Mobile)</div>
+                  <div class="text-[10px] text-slate-400">Paksa tampilan Mobile (kartu tanpa geser) atau Desktop (tabel lengkap).</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button type="button" data-set-viewmode="auto" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Auto</button>
+                  <button type="button" data-set-viewmode="mobile" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Mobile</button>
+                  <button type="button" data-set-viewmode="desktop" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold">Desktop</button>
+                </div>
+              </div>
               </div>
               <div class="flex flex-wrap gap-2 pt-1">
                 <button id="btnOpenChangePin" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Ubah PIN Keamanan</button>
@@ -2306,7 +2318,7 @@
       }
 
       // ---------- UNIVERSAL KEYBOARD DROPDOWN (ARROW UP/DOWN + ENTER + AUTO SCROLL) ----------
-      function attachKeyboardDropdown(inputId, dropdownId, toggleBtnId, getItems, onSelect, filterable = true) {
+      function attachKeyboardDropdown(inputId, dropdownId, toggleBtnId, getItems, onSelect, filterable = true, onBlurRestore = null) {
         const input = document.getElementById(inputId);
         const dd = document.getElementById(dropdownId);
         const toggleBtn = toggleBtnId ? document.getElementById(toggleBtnId) : null;
@@ -2366,6 +2378,9 @@
           activeIdx = 0;
           lastFilterQuery = '';
           render('');
+          if (filterable) {
+            setTimeout(() => { try { input.select(); } catch (e) {} }, 0);
+          }
         });
         if (filterable) {
           input.addEventListener('input', () => {
@@ -2377,7 +2392,10 @@
         input.addEventListener('click', () => {
           if (dd.classList.contains('hidden')) openAll();
         });
-        input.addEventListener('blur', () => setTimeout(() => dd.classList.add('hidden'), 140));
+        input.addEventListener('blur', () => setTimeout(() => {
+          dd.classList.add('hidden');
+          if (typeof onBlurRestore === 'function') onBlurRestore();
+        }, 160));
 
         if (toggleBtn) {
           toggleBtn.addEventListener('mousedown', e => {
@@ -3936,7 +3954,12 @@
             setSelectedAccount('txSourceId', 'txSourceDisplay', item.id);
             updateTxLivePreview();
           },
-          true
+          true,
+          () => {
+            const val = document.getElementById('txSourceDisplay').value.trim();
+            if (!val) { setSelectedAccount('txSourceId', 'txSourceDisplay', ''); updateTxLivePreview(); }
+            else { setSelectedAccount('txSourceId', 'txSourceDisplay', document.getElementById('txSourceId').value || ''); }
+          }
         );
 
         attachKeyboardDropdown(
@@ -3959,7 +3982,12 @@
             setSelectedAccount('txTargetId', 'txTargetDisplay', item.id);
             updateTxLivePreview();
           },
-          true
+          true,
+          () => {
+            const val = document.getElementById('txTargetDisplay').value.trim();
+            if (!val) { setSelectedAccount('txTargetId', 'txTargetDisplay', ''); updateTxLivePreview(); }
+            else { setSelectedAccount('txTargetId', 'txTargetDisplay', document.getElementById('txTargetId').value || ''); }
+          }
         );
 
         attachKeyboardDropdown(
@@ -3983,7 +4011,17 @@
             document.getElementById('txUseThirdParty').checked = !!item.id;
             updateTxLivePreview();
           },
-          true
+          true,
+          () => {
+            const val = document.getElementById('txThirdPartyDisplay').value.trim();
+            if (!val) {
+              setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', '');
+              document.getElementById('txUseThirdParty').checked = false;
+              updateTxLivePreview();
+            } else {
+              setSelectedAccount('txThirdPartyId', 'txThirdPartyDisplay', document.getElementById('txThirdPartyId').value || '');
+            }
+          }
         );
 
         // Live preview listeners
@@ -4903,7 +4941,7 @@ exception when duplicate_object then null; end $$;`;
         // Keep user logged in & on the same page across browser refreshes
         updateSyncStatusUI();
         try {
-          if (localStorage.getItem(SESSION_KEY) === '1') {
+          if (localStorage.getItem(SESSION_KEY) === '1' || Number(state.auth?.autoLockMinutes) === 0 || !!getSbSession()?.access_token) {
             unlockApp(true);
           }
         } catch (e) {}
