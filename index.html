@@ -4854,6 +4854,13 @@ exception when duplicate_object then null; end $$;`;
         document.getElementById('dashHistMonth')?.addEventListener('change', renderDashboardHistory);
 
         // Savings manual deposit & withdraw forms
+        function bindCurrencyInput(el) {
+          if (!el) return;
+          el.addEventListener('input', () => {
+            const digits = el.value.replace(/[^0-9]/g, '');
+            el.value = digits ? fmtDots(parseInt(digits, 10)) : '';
+          });
+        }
         const savDepAmt = document.getElementById('savDepAmount');
         if (savDepAmt) bindCurrencyInput(savDepAmt);
         const savWdAmt = document.getElementById('savWdAmount');
