@@ -160,7 +160,56 @@
     body.force-mobile aside { display: none !important; }
     body.force-mobile #mobileBottomNav { display: grid !important; max-width: 440px; margin: 0 auto; }
     body.force-mobile #historyDesktopTable, body.force-mobile #dashHistoryDesktopWrap, body.force-mobile #mutationDesktopWrap, body.force-mobile #txTypesDesktopWrap { display: none !important; }
-    body.force-mobile #dashboardAllAccountsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem !important; }
+    body.force-mobile #dashboardAllAccountsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.4rem !important; }
+    /* Compact Minimize Mode untuk Beranda & Kelola Rekening di Mobile */
+    @media (max-width: 767px) {
+      #tab-dashboard { gap: 0.625rem !important; }
+      #tab-dashboard > * + * { margin-top: 0.625rem !important; }
+      #tab-dashboard .surface-card { padding: 0.6rem 0.65rem !important; border-radius: 0.75rem !important; }
+      #tab-dashboard .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.45rem !important; }
+      #tab-dashboard .dash-kpi-val { font-size: 0.85rem !important; line-height: 1.2 !important; }
+      #tab-dashboard .dash-kpi-label { font-size: 10px !important; line-height: 1.2 !important; }
+      #tab-dashboard .dash-kpi-sub { font-size: 9px !important; line-height: 1.15 !important; margin-top: 2px !important; }
+      #tab-dashboard .dash-period-sub { display: none !important; }
+      #tab-dashboard #trendChartWrap { height: 11rem !important; }
+      #tab-dashboard #dashboardAccountsList { max-height: 12rem !important; }
+      #dashboardAllAccountsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.4rem !important; }
+      #dashboardAllAccountsGrid > div { padding: 0.45rem 0.5rem !important; }
+      #tab-rekening #accountsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.45rem !important; }
+      #tab-rekening .acc-manage-card { padding: 0.55rem 0.6rem !important; }
+      #tab-rekening .acc-manage-card .acc-manage-top { gap: 0.35rem !important; }
+      #tab-rekening .acc-manage-card .acc-manage-name { font-size: 11px !important; line-height: 1.2 !important; }
+      #tab-rekening .acc-manage-card .acc-manage-type { font-size: 9px !important; }
+      #tab-rekening .acc-manage-card .acc-manage-bal { font-size: 0.82rem !important; }
+      #tab-rekening .acc-manage-card .acc-manage-init { font-size: 10px !important; }
+      #tab-rekening .acc-manage-card .acc-manage-actions button { padding: 0.25rem !important; }
+      #tab-rekening .acc-manage-card .brand-badge { width: 24px !important; height: 24px !important; font-size: 9px !important; }
+      #tab-rekening .acc-manage-card .acc-manage-foot { padding-top: 0.35rem !important; flex-direction: column !important; align-items: flex-start !important; gap: 0.15rem !important; }
+      #tab-rekening .acc-manage-card .acc-manage-foot .acc-manage-rt-wrap { text-align: left !important; }
+      #tab-rekening .acc-manage-sub { display: none !important; }
+    }
+    body.force-mobile #tab-dashboard > * + * { margin-top: 0.625rem !important; }
+    body.force-mobile #tab-dashboard .surface-card { padding: 0.6rem 0.65rem !important; border-radius: 0.75rem !important; }
+    body.force-mobile #tab-dashboard .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.45rem !important; }
+    body.force-mobile #tab-dashboard .dash-kpi-val { font-size: 0.85rem !important; line-height: 1.2 !important; }
+    body.force-mobile #tab-dashboard .dash-kpi-label { font-size: 10px !important; line-height: 1.2 !important; }
+    body.force-mobile #tab-dashboard .dash-kpi-sub { font-size: 9px !important; line-height: 1.15 !important; margin-top: 2px !important; }
+    body.force-mobile #tab-dashboard .dash-period-sub { display: none !important; }
+    body.force-mobile #tab-dashboard #trendChartWrap { height: 11rem !important; }
+    body.force-mobile #tab-dashboard #dashboardAccountsList { max-height: 12rem !important; }
+    body.force-mobile #dashboardAllAccountsGrid > div { padding: 0.45rem 0.5rem !important; }
+    body.force-mobile #tab-rekening #accountsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.45rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card { padding: 0.55rem 0.6rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-top { gap: 0.35rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-name { font-size: 11px !important; line-height: 1.2 !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-type { font-size: 9px !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-bal { font-size: 0.82rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-init { font-size: 10px !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-actions button { padding: 0.25rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .brand-badge { width: 24px !important; height: 24px !important; font-size: 9px !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-foot { padding-top: 0.35rem !important; flex-direction: column !important; align-items: flex-start !important; gap: 0.15rem !important; }
+    body.force-mobile #tab-rekening .acc-manage-card .acc-manage-foot .acc-manage-rt-wrap { text-align: left !important; }
+    body.force-mobile #tab-rekening .acc-manage-sub { display: none !important; }
     body.force-mobile #historyMobileCards, body.force-mobile #dashHistoryMobileCards, body.force-mobile #mutationMobileCards, body.force-mobile #txTypesMobileCards { display: block !important; }
     body.force-mobile .main-content-pad { padding-bottom: 5.5rem !important; }
     body.force-mobile #btnSaveTxMobileInline { display: block !important; }
@@ -335,7 +384,7 @@
           <div class="surface-card px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-slate-200">Ringkasan Saldo &amp; Performa Bulanan</div>
-              <div class="text-[10px] text-slate-400">Pilih bulan untuk melihat total mutasi, komisi per bulan, dan total uang seluruhnya dalam 1 bulan.</div>
+              <div class="text-[10px] text-slate-400 dash-period-sub">Pilih bulan untuk melihat total mutasi, komisi per bulan, dan total uang seluruhnya dalam 1 bulan.</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btnDashThisMonth" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/35 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-300">Bulan Ini</button>
@@ -347,14 +396,14 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="dash-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
             <div class="surface-card p-4 border-l-4 border-l-blue-500">
               <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span>Total Saldo Rekening Bank</span>
                 <i data-lucide="landmark" class="w-4 h-4 text-blue-400"></i>
               </div>
-              <div id="kpiTotalBank" class="text-xl font-extrabold tabular-nums text-white">Rp0</div>
-              <div id="kpiBankCount" class="text-[11px] text-slate-400 mt-1">0 rekening pribadi</div>
+              <div id="kpiTotalBank" class="dash-kpi-val text-xl font-extrabold tabular-nums text-white">Rp0</div>
+              <div id="kpiBankCount" class="dash-kpi-sub text-[11px] text-slate-400 mt-1">0 rekening pribadi</div>
             </div>
 
             <div class="surface-card p-4 border-l-4 border-l-emerald-500">
@@ -362,7 +411,7 @@
                 <span>Total Uang Tunai (Laci)</span>
                 <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
               </div>
-              <div id="kpiTotalCash" class="text-xl font-extrabold tabular-nums text-emerald-400">Rp0</div>
+              <div id="kpiTotalCash" class="dash-kpi-val text-xl font-extrabold tabular-nums text-emerald-400">Rp0</div>
               <div class="text-[11px] text-slate-400 mt-1">Kas fisik operasional</div>
             </div>
 
@@ -371,7 +420,7 @@
                 <span>Total Saldo Keseluruhan</span>
                 <i data-lucide="wallet" class="w-4 h-4 text-cyan-300"></i>
               </div>
-              <div id="kpiTotalOverall" class="text-xl font-extrabold tabular-nums text-cyan-300">Rp0</div>
+              <div id="kpiTotalOverall" class="dash-kpi-val text-xl font-extrabold tabular-nums text-cyan-300">Rp0</div>
               <div class="text-[11px] text-slate-400 mt-1">Bank + Tunai (tanpa tabungan &amp; rek. ke-3)</div>
             </div>
 
@@ -380,19 +429,19 @@
                 <span>Komisi Hari Ini (Bersih)</span>
                 <i data-lucide="trending-up" class="w-4 h-4 text-amber-400"></i>
               </div>
-              <div id="kpiCommToday" class="text-xl font-extrabold tabular-nums text-amber-400">Rp0</div>
-              <div id="kpiTxTodayCount" class="text-[11px] text-slate-400 mt-1">0 transaksi hari ini</div>
+              <div id="kpiCommToday" class="dash-kpi-val text-xl font-extrabold tabular-nums text-amber-400">Rp0</div>
+              <div id="kpiTxTodayCount" class="dash-kpi-sub text-[11px] text-slate-400 mt-1">0 transaksi hari ini</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="dash-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
             <div class="surface-card p-4 border-l-4 border-l-yellow-500">
               <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span>Komisi Bulan Dipilih</span>
                 <i data-lucide="coins" class="w-4 h-4 text-yellow-400"></i>
               </div>
-              <div id="kpiCommMonth" class="text-lg font-extrabold tabular-nums text-yellow-300">Rp0</div>
-              <div id="kpiTxMonthCount" class="text-[11px] text-slate-400 mt-0.5">0 transaksi bulan ini</div>
+              <div id="kpiCommMonth" class="dash-kpi-val text-lg font-extrabold tabular-nums text-yellow-300">Rp0</div>
+              <div id="kpiTxMonthCount" class="dash-kpi-sub text-[11px] text-slate-400 mt-0.5">0 transaksi bulan ini</div>
             </div>
 
             <div class="surface-card p-4 border-l-4 border-l-indigo-400">
@@ -400,7 +449,7 @@
                 <span>Total Uang Seluruhnya (1 Bln)</span>
                 <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
               </div>
-              <div id="kpiTotalVolumeMonth" class="text-lg font-extrabold tabular-nums text-indigo-300">Rp0</div>
+              <div id="kpiTotalVolumeMonth" class="dash-kpi-val text-lg font-extrabold tabular-nums text-indigo-300">Rp0</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi nominal transaksi bulan ini</div>
             </div>
 
@@ -409,8 +458,8 @@
                 <span>Total Pemasukan (Bulan)</span>
                 <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400"></i>
               </div>
-              <div id="kpiInToday" class="text-lg font-bold tabular-nums text-emerald-400">Rp0</div>
-              <div id="kpiInMonthNote" class="text-[11px] text-slate-400 mt-0.5">Arus masuk bank &amp; tunai</div>
+              <div id="kpiInToday" class="dash-kpi-val text-lg font-bold tabular-nums text-emerald-400">Rp0</div>
+              <div id="kpiInMonthNote" class="dash-kpi-sub text-[11px] text-slate-400 mt-0.5">Arus masuk bank &amp; tunai</div>
             </div>
 
             <div class="surface-card p-4">
@@ -418,18 +467,18 @@
                 <span>Total Pengeluaran (Bulan)</span>
                 <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i>
               </div>
-              <div id="kpiOutToday" class="text-lg font-bold tabular-nums text-rose-400">Rp0</div>
-              <div id="kpiOutMonthNote" class="text-[11px] text-slate-400 mt-0.5">Arus keluar bank &amp; tunai</div>
+              <div id="kpiOutToday" class="dash-kpi-val text-lg font-bold tabular-nums text-rose-400">Rp0</div>
+              <div id="kpiOutMonthNote" class="dash-kpi-sub text-[11px] text-slate-400 mt-0.5">Arus keluar bank &amp; tunai</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="dash-kpi-grid grid grid-cols-2 gap-2 sm:gap-3.5">
             <div class="surface-card p-4">
-              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+              <div class="dash-kpi-label flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span>Saldo Tabungan (Terpisah)</span>
                 <i data-lucide="piggy-bank" class="w-4 h-4 text-purple-400"></i>
               </div>
-              <div id="kpiTotalSavings" class="text-lg font-bold tabular-nums text-purple-300">Rp0</div>
+              <div id="kpiTotalSavings" class="dash-kpi-val text-lg font-bold tabular-nums text-purple-300">Rp0</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Tidak masuk total bank &amp; tunai</div>
             </div>
 
@@ -438,7 +487,7 @@
                 <span>Rek. Ketiga / Saldo Nasabah</span>
                 <i data-lucide="users" class="w-4 h-4 text-orange-400"></i>
               </div>
-              <div id="kpiTotalThirdParty" class="text-lg font-bold tabular-nums text-orange-300">Rp0</div>
+              <div id="kpiTotalThirdParty" class="dash-kpi-val text-lg font-bold tabular-nums text-orange-300">Rp0</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Otomatis reset ke Rp0 setiap masuk bulan baru</div>
             </div>
           </div>
@@ -465,7 +514,7 @@
                   <p class="text-[11px] text-slate-400">Dihitung ulang secara konsisten dari buku mutasi</p>
                 </div>
               </div>
-              <div class="relative h-64">
+              <div id="trendChartWrap" class="relative h-64">
                 <canvas id="trendChart"></canvas>
               </div>
             </div>
@@ -722,7 +771,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold">Pengelolaan Rekening & Kas</h3>
-              <p class="text-xs text-slate-400">Tambah, edit nama, ubah saldo awal, atau hapus rekening bank, uang tunai, tabungan, dan rek. ketiga.</p>
+              <p class="text-xs text-slate-400 acc-manage-sub">Tambah, edit nama, ubah saldo awal, atau hapus rekening bank, uang tunai, tabungan, dan rek. ketiga.</p>
             </div>
             <button id="btnOpenAddAccount" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Rekening
@@ -862,7 +911,7 @@
 
         <!-- TAB: LAPORAN KOMISI -->
         <section id="tab-komisi" class="tab-panel hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="dash-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
             <div class="surface-card p-4">
               <div class="text-xs text-slate-400">Komisi Kotor Periode</div>
               <div id="commGross" class="text-xl font-extrabold tabular-nums text-amber-400 mt-1">Rp0</div>
@@ -1123,6 +1172,10 @@
                   <input type="email" id="sbEmail" placeholder="Email akun Supabase" class="input-dark py-2 text-xs" />
                   <input type="password" id="sbPassword" placeholder="Password akun Supabase" class="input-dark py-2 text-xs" />
                 </div>
+                <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer select-none pt-0.5">
+                  <input type="checkbox" id="sbKeepConnected" class="mt-0.5 rounded border-slate-600 bg-slate-800 text-emerald-500" checked />
+                  <span>Tetap terhubung otomatis di perangkat ini (sambung ulang otomatis jika sesi cloud habis/kedaluwarsa).</span>
+                </label>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnSaveSupabase" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Hubungkan &amp; Sinkron</button>
@@ -1729,9 +1782,12 @@
       }
 
       const SB_SESSION_KEY = 'brilink_rahmani_sb_session';
+      const SB_REFRESH_LOCK_KEY = 'brilink_rahmani_sb_refresh_lock';
+      const SB_AUTOLOGIN_KEY = 'brilink_rahmani_sb_autologin';
       let sbPushTimer = null;
       let isSyncing = false;
       let suppressAutoPullUntil = 0;
+      let lastCloudPullAt = 0;
 
       function getSbSession() {
         try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch (e) { return null; }
@@ -1741,6 +1797,54 @@
           if (sess) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(sess));
           else localStorage.removeItem(SB_SESSION_KEY);
         } catch (e) {}
+      }
+      function getSbAutoLogin() {
+        try { return JSON.parse(localStorage.getItem(SB_AUTOLOGIN_KEY) || 'null'); } catch (e) { return null; }
+      }
+      function saveSbAutoLogin(creds) {
+        try {
+          if (creds && creds.email && creds.password) {
+            localStorage.setItem(SB_AUTOLOGIN_KEY, JSON.stringify({
+              email: creds.email,
+              p: btoa(unescape(encodeURIComponent(creds.password)))
+            }));
+          } else {
+            localStorage.removeItem(SB_AUTOLOGIN_KEY);
+          }
+        } catch (e) {}
+      }
+      function decodeSbAutoLoginPassword(creds) {
+        try { return creds?.p ? decodeURIComponent(escape(atob(creds.p))) : ''; } catch (e) { return ''; }
+      }
+      async function sbSilentReLogin() {
+        const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
+        const key = (state.settings?.supabaseKey || '').trim();
+        const creds = getSbAutoLogin();
+        const pwd = decodeSbAutoLoginPassword(creds);
+        if (!url || !key || !creds?.email || !pwd) return null;
+        try {
+          const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: key },
+            body: JSON.stringify({ email: creds.email, password: pwd })
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data.access_token) return null;
+          const now = Math.floor(Date.now() / 1000);
+          const next = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || '',
+            expires_at: data.expires_at || (now + (data.expires_in || 3600)),
+            user_id: data.user?.id || '',
+            email: data.user?.email || creds.email
+          };
+          saveSbSession(next);
+          updateSyncStatusUI();
+          return next;
+        } catch (e) {
+          return null;
+        }
       }
       function setSyncBadge(text, isOnline) {
         const dotCls = isOnline ? 'bg-emerald-400' : 'bg-amber-400';
@@ -1779,13 +1883,19 @@
         if (sbRefreshPromise) return sbRefreshPromise;
         const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
         const key = (state.settings?.supabaseKey || '').trim();
-        const sess = getSbSession();
-        if (!url || !key || !sess) return null;
+        let sess = getSbSession();
+        if (!url || !key) return null;
+        if (!sess) {
+          // Jika sesi kosong tetapi auto-reconnect aktif di perangkat ini, sambung ulang diam-diam
+          return await sbSilentReLogin();
+        }
         const now = Math.floor(Date.now() / 1000);
-        // Perpanjang otomatis 5 menit sebelum kedaluwarsa (single-flight agar refresh_token tidak bentrok)
-        if (!force && sess.access_token && sess.expires_at && sess.expires_at - 300 > now) return sess;
+        // Perpanjang otomatis 10 menit sebelum kedaluwarsa (single-flight + cross-tab lock)
+        if (!force && sess.access_token && sess.expires_at && sess.expires_at - 600 > now) return sess;
         if (!sess.refresh_token) {
           if (sess.expires_at && sess.expires_at <= now) {
+            const relog = await sbSilentReLogin();
+            if (relog) return relog;
             saveSbSession(null);
             updateSyncStatusUI();
             return null;
@@ -1793,15 +1903,39 @@
           return sess.access_token ? sess : null;
         }
         sbRefreshPromise = (async () => {
+          const origRefresh = sess.refresh_token;
+          // Cek apakah tab lain baru saja me-refresh token (mencegah bentrok refresh_token rotasi)
+          try {
+            const lockTs = parseInt(localStorage.getItem(SB_REFRESH_LOCK_KEY) || '0', 10);
+            if (Date.now() - lockTs < 8000) {
+              await new Promise(r => setTimeout(r, 1200));
+              const fresh = getSbSession();
+              if (fresh?.access_token && fresh.refresh_token && fresh.refresh_token !== origRefresh) {
+                setSyncBadge('Supabase Aktif', true);
+                return fresh;
+              }
+            }
+            localStorage.setItem(SB_REFRESH_LOCK_KEY, String(Date.now()));
+          } catch (e) {}
+
           try {
             const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', apikey: key },
-              body: JSON.stringify({ refresh_token: sess.refresh_token })
+              body: JSON.stringify({ refresh_token: origRefresh })
             });
             if (!res.ok) {
-              // Hanya hapus sesi jika server benar-benar menolak refresh token (400/401)
+              // Sebelum hapus sesi, cek ulang apakah tab lain sudah memperbarui token
               if (res.status === 400 || res.status === 401) {
+                await new Promise(r => setTimeout(r, 400));
+                const latest = getSbSession();
+                if (latest?.access_token && latest.refresh_token && latest.refresh_token !== origRefresh) {
+                  setSyncBadge('Supabase Aktif', true);
+                  return latest;
+                }
+                // Coba sambung ulang otomatis jika kredensial perangkat tersimpan
+                const relog = await sbSilentReLogin();
+                if (relog) return relog;
                 saveSbSession(null);
                 updateSyncStatusUI();
                 setSyncBadge('Perlu Login Ulang', false);
@@ -1812,7 +1946,7 @@
             const data = await res.json();
             const next = {
               access_token: data.access_token,
-              refresh_token: data.refresh_token || sess.refresh_token,
+              refresh_token: data.refresh_token || origRefresh,
               expires_at: data.expires_at || (now + (data.expires_in || 3600)),
               user_id: data.user?.id || sess.user_id,
               email: data.user?.email || sess.email
@@ -1823,6 +1957,7 @@
           } catch (e) {
             return sess.access_token ? sess : null;
           } finally {
+            try { localStorage.removeItem(SB_REFRESH_LOCK_KEY); } catch (e) {}
             sbRefreshPromise = null;
           }
         })();
@@ -2841,28 +2976,28 @@
           const bal = ledger.balances[a.id] ?? 0;
           const borderCls = a.type === 'savings' ? 'border-purple-500/40' : a.type === 'third_party' ? 'border-orange-500/40' : a.type === 'cash' ? 'border-emerald-500/40' : 'border-blue-500/30';
           return `
-            <div class="surface-card p-4 space-y-3 border ${borderCls}">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5">
+            <div class="surface-card acc-manage-card p-4 space-y-2.5 border ${borderCls} min-w-0">
+              <div class="acc-manage-top flex items-start justify-between gap-2 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
                   ${brandBadgeHTML(a.brand)}
-                  <div>
-                    <div class="text-sm font-bold">${esc(a.name)}</div>
-                    <div class="text-[11px] text-slate-400">${accTypeLabel(a.type)}</div>
+                  <div class="min-w-0">
+                    <div class="acc-manage-name text-sm font-bold truncate">${esc(a.name)}</div>
+                    <div class="acc-manage-type text-[11px] text-slate-400 truncate">${accTypeLabel(a.type)}</div>
                   </div>
                 </div>
-                <div class="flex gap-1">
+                <div class="acc-manage-actions flex gap-0.5 shrink-0">
                   <button data-edit-acc="${a.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-blue-400" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button data-del-acc="${a.id}" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-400" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 </div>
               </div>
-              <div class="pt-2 border-t border-slate-800/70 flex items-end justify-between">
+              <div class="acc-manage-foot pt-2 border-t border-slate-800/70 flex items-end justify-between">
                 <div>
                   <div class="text-[10px] text-slate-400">Saldo Awal</div>
-                  <div class="text-xs text-slate-300 tabular-nums">${fmtRp(a.initialBalance)}</div>
+                  <div class="acc-manage-init text-xs text-slate-300 tabular-nums">${fmtRp(a.initialBalance)}</div>
                 </div>
-                <div class="text-right">
+                <div class="acc-manage-rt-wrap text-right">
                   <div class="text-[10px] text-slate-400">Saldo Realtime</div>
-                  <div class="text-lg font-extrabold tabular-nums ${bal < 0 ? 'text-rose-400' : 'text-white'}">${fmtRp(bal)}</div>
+                  <div class="acc-manage-bal text-lg font-extrabold tabular-nums ${bal < 0 ? 'text-rose-400' : 'text-white'}">${fmtRp(bal)}</div>
                 </div>
               </div>
             </div>
@@ -4824,6 +4959,9 @@
               email: data.user?.email || email
             });
             state.auth.email = data.user?.email || email;
+            const keepConn = document.getElementById('sbKeepConnected')?.checked;
+            if (keepConn) saveSbAutoLogin({ email: state.auth.email, password });
+            else saveSbAutoLogin(null);
             saveState(false);
             if (document.getElementById('sbPassword')) document.getElementById('sbPassword').value = '';
             updateSyncStatusUI();
@@ -5230,21 +5368,28 @@ exception when duplicate_object then null; end $$;`;
           if (form) form.requestSubmit();
         });
 
+        const tryWakeCloudPull = () => {
+          if (Date.now() - lastCloudPullAt < 5000) return;
+          if (!state.settings?.supabaseUrl || !state.settings?.supabaseKey) return;
+          if (getSbSession()?.access_token || getSbAutoLogin()?.email) {
+            lastCloudPullAt = Date.now();
+            pullAllFromSupabase(true);
+          }
+        };
+        window.addEventListener('storage', (ev) => {
+          if (ev.key === SB_SESSION_KEY) updateSyncStatusUI();
+        });
+        document.getElementById('sbKeepConnected')?.addEventListener('change', (ev) => {
+          if (!ev.target.checked) saveSbAutoLogin(null);
+        });
         // Auto-sync ringan setiap 60 detik (jauh lebih ringan & mulus di HP!)
         setInterval(() => {
-          if (document.visibilityState === 'visible' && state.settings?.supabaseUrl && state.settings?.supabaseKey && getSbSession()?.access_token) {
-            pullAllFromSupabase(true);
-          }
+          if (document.visibilityState === 'visible') tryWakeCloudPull();
         }, 60000);
-        window.addEventListener('focus', () => {
-          if (state.settings?.supabaseUrl && state.settings?.supabaseKey && getSbSession()?.access_token) {
-            pullAllFromSupabase(true);
-          }
-        });
+        window.addEventListener('focus', tryWakeCloudPull);
+        window.addEventListener('online', tryWakeCloudPull);
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && state.settings?.supabaseUrl && state.settings?.supabaseKey && getSbSession()?.access_token) {
-            pullAllFromSupabase(true);
-          }
+          if (document.visibilityState === 'visible') tryWakeCloudPull();
         });
 
         startAutoLockWatcher();
@@ -5258,8 +5403,9 @@ exception when duplicate_object then null; end $$;`;
         } catch (e) {
           unlockApp(true);
         }
-        // Automatically pull latest cloud data on every load / refresh if connected!
-        if (state.settings?.supabaseUrl && state.settings?.supabaseKey && getSbSession()?.access_token) {
+        // Automatically pull latest cloud data on every load / refresh if connected (or auto-reconnect)!
+        if (state.settings?.supabaseUrl && state.settings?.supabaseKey && (getSbSession()?.access_token || getSbAutoLogin()?.email)) {
+          lastCloudPullAt = Date.now();
           pullAllFromSupabase(true);
         }
       }
