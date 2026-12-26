@@ -490,6 +490,7 @@
                 <select id="dashHistMode" class="input-dark py-1.5 text-xs w-auto">
                   <option value="daily">Harian</option>
                   <option value="monthly">Bulanan</option>
+                  <option value="all">Semua Bulan</option>
                 </select>
                 <input type="date" id="dashHistDate" class="input-dark py-1.5 text-xs w-auto" />
                 <input type="month" id="dashHistMonth" class="input-dark py-1.5 text-xs w-auto hidden" />
@@ -526,7 +527,13 @@
                 <h3 class="text-sm font-bold">Semua Akun Saya &amp; Saldo Realtime</h3>
                 <p class="text-[11px] text-slate-400">Pantau langsung saldo seluruh bank, e-wallet, uang tunai, tabungan &amp; rekening ketiga saat mencatat transaksi.</p>
               </div>
-              <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs flex items-center gap-1.5">
+                  <span class="text-amber-300 font-medium">Komisi Hari Ini:</span>
+                  <strong id="txTopCommToday" class="text-amber-400 font-extrabold tabular-nums">Rp0</strong>
+                </div>
+                <button type="button" data-goto="rekening" class="px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs text-slate-300 font-medium">Kelola Rekening</button>
+              </div>
             </div>
             <div id="txAllAccountsGrid" class="flex sm:grid overflow-x-auto sm:overflow-visible pb-1.5 sm:pb-0 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 scrollbar-thin"></div>
           </div>
@@ -670,9 +677,11 @@
               <div class="surface-card p-4 space-y-3">
                 <div id="inlineTypeChips" class="flex flex-wrap gap-1.5"></div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <input type="date" id="inlineDateFilter" class="input-dark py-1.5 text-xs w-auto" />
+                  <input type="date" id="inlineDateFilter" class="input-dark py-1.5 text-xs w-auto" title="Filter tanggal" />
+                  <input type="month" id="inlineMonthFilter" class="input-dark py-1.5 text-xs w-auto" title="Filter bulan" />
                   <button type="button" id="btnInlineDateClear" class="text-[11px] text-blue-400 hover:underline">clear</button>
                   <button type="button" id="btnInlineToday" class="px-2.5 py-1.5 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-semibold">Hari Ini</button>
+                  <button type="button" id="btnInlineThisMonth" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold">Bulan Ini</button>
                   <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 text-[11px] text-slate-300 cursor-pointer">
                     <input type="checkbox" id="inlineFlaggedOnly" class="accent-amber-500 rounded" /> Hanya ditandai
                   </label>
@@ -712,9 +721,11 @@
                   <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
                   <input type="text" id="historySearch" placeholder="Cari nasabah, jenis, keterangan..." class="input-dark pl-8 py-2 text-xs" />
                 </div>
-                <input type="date" id="historyDateFilter" class="input-dark py-2 text-xs w-auto" />
-                <button id="btnFilterToday" class="px-3 py-2 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-medium hover:bg-blue-500/25">Hari Ini</button>
-                <button id="btnFilterAllDates" class="px-3 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs font-medium hover:bg-slate-800">Semua Tanggal</button>
+                <input type="date" id="historyDateFilter" class="input-dark py-2 text-xs w-auto" title="Filter per tanggal" />
+                <input type="month" id="historyMonthFilter" class="input-dark py-2 text-xs w-auto" title="Filter per bulan" />
+                <button id="btnFilterToday" class="px-2.5 py-2 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-medium hover:bg-blue-500/25">Hari Ini</button>
+                <button id="btnFilterThisMonth" class="px-2.5 py-2 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium hover:bg-indigo-500/25">Bulan Ini</button>
+                <button id="btnFilterAllDates" class="px-2.5 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs font-medium hover:bg-slate-800">Semua</button>
                 <button id="btnFilterFlagged" class="px-3 py-2 rounded-lg border border-slate-700 text-slate-300 text-xs font-medium hover:bg-slate-800">Ditandai</button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -744,16 +755,16 @@
                 <thead>
                   <tr class="text-slate-400 bg-slate-900/50 border-b border-slate-800">
                     <th class="p-3 w-8"><input type="checkbox" id="selectAllTx" class="accent-blue-500 rounded" /></th>
-                    <th class="p-3 font-medium">Tanggal/Jam</th>
-                    <th class="p-3 font-medium">Jenis</th>
-                    <th class="p-3 font-medium">Nasabah</th>
-                    <th class="p-3 font-medium">Sumber → Tujuan</th>
-                    <th class="p-3 font-medium text-right">Keluar</th>
-                    <th class="p-3 font-medium text-right">Masuk</th>
-                    <th class="p-3 font-medium text-right">Rek. Ke-3</th>
-                    <th class="p-3 font-medium text-right">Komisi</th>
-                    <th class="p-3 font-medium text-center">Tanda</th>
-                    <th class="p-3 font-medium text-center">Aksi</th>
+                    <th class="px-2 py-2.5 font-medium whitespace-nowrap">Tanggal/Jam</th>
+                    <th class="px-2 py-2.5 font-medium">Jenis</th>
+                    <th class="px-2 py-2.5 font-medium">Nasabah</th>
+                    <th class="px-2 py-2.5 font-medium">Sumber → Tujuan</th>
+                    <th class="px-2 py-2.5 font-medium text-right">Keluar</th>
+                    <th class="px-2 py-2.5 font-medium text-right">Masuk</th>
+                    <th class="px-2 py-2.5 font-medium text-right whitespace-nowrap">Rek. Ke-3</th>
+                    <th class="px-2 py-2.5 font-medium text-right">Komisi</th>
+                    <th class="px-2 py-2.5 font-medium text-center">Tanda</th>
+                    <th class="px-2 py-2.5 font-medium text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="historyTableBody" class="divide-y divide-slate-800/60"></tbody>
@@ -2545,7 +2556,9 @@
         monthEl.classList.toggle('hidden', mode !== 'monthly');
         const list = (mode === 'daily'
           ? state.transactions.filter(tx => tx.date === dateEl.value)
-          : state.transactions.filter(tx => tx.date.startsWith(monthEl.value))
+          : mode === 'monthly'
+          ? state.transactions.filter(tx => tx.date.startsWith(monthEl.value))
+          : state.transactions
         ).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
         const sumEl = document.getElementById('dashHistorySummary');
@@ -2735,6 +2748,13 @@
 
         renderDashboardHistory();
         renderAccountsGridInto('txAllAccountsGrid', true);
+        {
+          const td = todayISO();
+          const gComm = state.transactions.filter(tx => tx.date === td).reduce((s, tx) => s + parseNum(tx.commission), 0);
+          const aComm = state.commissionAdjustments.filter(a => a.date === td).reduce((s, a) => s + parseNum(a.amount), 0);
+          const tcEl = document.getElementById('txTopCommToday');
+          if (tcEl) tcEl.textContent = fmtRp(gComm - aComm);
+        }
         renderTrendChart();
       }
 
@@ -3052,8 +3072,10 @@
       function getFilteredHistory() {
         const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
         const dt = document.getElementById('historyDateFilter').value;
+        const mo = document.getElementById('historyMonthFilter')?.value || '';
         return [...ledger.sortedTx].reverse().filter(tx => {
           if (dt && tx.date !== dt) return false;
+          if (!dt && mo && !tx.date.startsWith(mo)) return false;
           if (filterFlaggedOnly && !tx.flagged) return false;
           if (q) {
             const hay = `${tx.typeName} ${tx.customer} ${tx.note} ${tx.outAmount} ${tx.inAmount}`.toLowerCase();
@@ -3090,19 +3112,19 @@
           const checked = selectedHistoryIds.has(tx.id) ? 'checked' : '';
           return `
             <tr class="hover:bg-slate-800/30 ${tx.flagged ? 'bg-amber-500/5' : ''}">
-              <td class="p-3"><input type="checkbox" class="tx-row-check accent-blue-500 rounded" data-id="${tx.id}" ${checked} /></td>
-              <td class="p-3 whitespace-nowrap text-slate-300">${esc(tx.date)} <span class="text-slate-500">${esc(tx.time)}</span></td>
-              <td class="p-3 font-medium whitespace-nowrap">${esc(tx.typeName)}</td>
-              <td class="p-3 font-semibold">${esc(tx.customer)}</td>
-              <td class="p-3 text-slate-400 text-[11px]">${esc(src)} → ${esc(tgt)}${tx.thirdPartyCoverDiff ? ' <span class="text-emerald-400">(Rek.3)</span>' : ''}</td>
-              <td class="p-3 text-right tabular-nums text-rose-400">${tx.outAmount > 0 ? fmtRp(tx.outAmount) : '—'}</td>
-              <td class="p-3 text-right tabular-nums text-emerald-400">${tx.inAmount > 0 ? fmtRp(tx.inAmount) : '—'}</td>
-              <td class="p-3 text-right tabular-nums text-orange-300">${tx.thirdPartyAmount > 0 ? fmtRp(tx.thirdPartyAmount) : '—'}</td>
-              <td class="p-3 text-right tabular-nums text-amber-400">${fmtRp(tx.commission)}</td>
-              <td class="p-3 text-center">
+              <td class="px-2 py-2.5"><input type="checkbox" class="tx-row-check accent-blue-500 rounded" data-id="${tx.id}" ${checked} /></td>
+              <td class="px-2 py-2.5 whitespace-nowrap text-slate-300 text-[11px]">${esc(tx.date)} <span class="text-slate-500">${esc(tx.time)}</span></td>
+              <td class="px-2 py-2.5 font-medium max-w-[160px] truncate" title="${esc(tx.typeName)}">${esc(tx.typeName)}</td>
+              <td class="px-2 py-2.5 font-semibold max-w-[110px] truncate">${esc(tx.customer)}</td>
+              <td class="px-2 py-2.5 text-slate-400 text-[11px] max-w-[150px] truncate" title="${esc(src)} → ${esc(tgt)}">${esc(src)} → ${esc(tgt)}${tx.thirdPartyCoverDiff ? ' <span class="text-emerald-400">(R3)</span>' : ''}</td>
+              <td class="px-2 py-2.5 text-right tabular-nums text-rose-400 whitespace-nowrap">${tx.outAmount > 0 ? fmtRp(tx.outAmount) : '—'}</td>
+              <td class="px-2 py-2.5 text-right tabular-nums text-emerald-400 whitespace-nowrap">${tx.inAmount > 0 ? fmtRp(tx.inAmount) : '—'}</td>
+              <td class="px-2 py-2.5 text-right tabular-nums text-orange-300 whitespace-nowrap">${tx.thirdPartyAmount > 0 ? fmtRp(tx.thirdPartyAmount) : '—'}</td>
+              <td class="px-2 py-2.5 text-right tabular-nums text-amber-400 font-semibold whitespace-nowrap">${fmtRp(tx.commission)}</td>
+              <td class="px-2 py-2.5 text-center">
                 <button data-flag-tx="${tx.id}" class="p-1 rounded ${tx.flagged ? 'text-amber-400' : 'text-slate-600 hover:text-slate-300'}" title="Tandai"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
               </td>
-              <td class="p-3 text-center whitespace-nowrap sticky right-0 bg-[#0b1222]/95 border-l border-slate-800/80">
+              <td class="px-2 py-2.5 text-center whitespace-nowrap">
                 <button data-edit-tx="${tx.id}" class="px-2 py-1 rounded bg-blue-500/20 border border-blue-500/40 text-blue-200 text-[10px] font-bold hover:bg-blue-500/30 mr-1">Edit</button>
                 <button data-del-tx="${tx.id}" class="px-2 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[10px] font-bold hover:bg-rose-500/30">Hapus</button>
               </td>
@@ -3744,10 +3766,12 @@
         });
 
         const dtFilter = document.getElementById('inlineDateFilter')?.value || '';
+        const moFilter = document.getElementById('inlineMonthFilter')?.value || '';
         const flaggedOnly = !!document.getElementById('inlineFlaggedOnly')?.checked;
         const list = [...ledger.sortedTx].reverse().filter(tx => {
           if (inlineTypeFilter !== 'ALL' && tx.typeName.toLowerCase() !== inlineTypeFilter.toLowerCase()) return false;
           if (dtFilter && tx.date !== dtFilter) return false;
+          if (!dtFilter && moFilter && !tx.date.startsWith(moFilter)) return false;
           if (flaggedOnly && !tx.flagged) return false;
           return true;
         });
@@ -4197,7 +4221,23 @@
         document.getElementById('historySearch').addEventListener('input', renderHistory);
         document.getElementById('historyDateFilter').addEventListener('change', renderHistory);
         document.getElementById('btnFilterToday').addEventListener('click', () => { document.getElementById('historyDateFilter').value = todayISO(); renderHistory(); });
-        document.getElementById('btnFilterAllDates').addEventListener('click', () => { document.getElementById('historyDateFilter').value = ''; filterFlaggedOnly = false; renderHistory(); });
+        document.getElementById('historyMonthFilter')?.addEventListener('change', () => {
+          if (document.getElementById('historyMonthFilter').value) document.getElementById('historyDateFilter').value = '';
+          renderHistory();
+        });
+        document.getElementById('historyDateFilter')?.addEventListener('change', () => {
+          if (document.getElementById('historyDateFilter').value && document.getElementById('historyMonthFilter')) document.getElementById('historyMonthFilter').value = '';
+          renderHistory();
+        });
+        document.getElementById('btnFilterThisMonth')?.addEventListener('click', () => {
+          document.getElementById('historyDateFilter').value = '';
+          const mf = document.getElementById('historyMonthFilter');
+          if (mf) mf.value = monthISO();
+          renderHistory();
+        });
+        document.getElementById('btnFilterAllDates').addEventListener('click', () => {
+          const mf = document.getElementById('historyMonthFilter');
+          if (mf) mf.value = ''; document.getElementById('historyDateFilter').value = ''; filterFlaggedOnly = false; renderHistory(); });
         document.getElementById('btnFilterFlagged').addEventListener('click', e => {
           filterFlaggedOnly = !filterFlaggedOnly;
           e.currentTarget.classList.toggle('bg-amber-500/20', filterFlaggedOnly);
@@ -4800,7 +4840,9 @@ exception when duplicate_object then null; end $$;`;
 
 
         document.getElementById('inlineDateFilter')?.addEventListener('change', renderInlineHistory);
-        document.getElementById('btnInlineDateClear')?.addEventListener('click', () => { document.getElementById('inlineDateFilter').value = ''; renderInlineHistory(); });
+        document.getElementById('inlineMonthFilter')?.addEventListener('change', () => { if (document.getElementById('inlineMonthFilter').value) document.getElementById('inlineDateFilter').value = ''; renderInlineHistory(); });
+        document.getElementById('btnInlineThisMonth')?.addEventListener('click', () => { document.getElementById('inlineDateFilter').value = ''; const im = document.getElementById('inlineMonthFilter'); if (im) im.value = monthISO(); renderInlineHistory(); });
+        document.getElementById('btnInlineDateClear')?.addEventListener('click', () => { document.getElementById('inlineDateFilter').value = ''; const im = document.getElementById('inlineMonthFilter'); if (im) im.value = ''; renderInlineHistory(); });
         document.getElementById('btnInlineToday')?.addEventListener('click', () => { document.getElementById('inlineDateFilter').value = todayISO(); renderInlineHistory(); });
         document.getElementById('inlineFlaggedOnly')?.addEventListener('change', renderInlineHistory);
         document.getElementById('btnInlineSelectAll')?.addEventListener('click', () => { state.transactions.forEach(t => t.flagged = true); saveState(); renderInlineHistory(); showToast('Semua transaksi ditandai.'); });
