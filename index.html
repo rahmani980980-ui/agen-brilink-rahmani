@@ -2462,6 +2462,19 @@
         tabungan: 'Tabungan Otomatis',
         pengaturan: 'Pengaturan & Sinkronisasi'
       };
+      function isMobileViewActive() {
+        return document.body.classList.contains('force-mobile') || (!document.body.classList.contains('force-desktop') && window.innerWidth < 768);
+      }
+      function refreshIconsIn(el) {
+        if (!window.lucide) return;
+        try {
+          if (el && el.nodeType === 1) {
+            lucide.createIcons({ nodes: el.querySelectorAll('[data-lucide]') });
+          } else {
+            lucide.createIcons();
+          }
+        } catch (e) {}
+      }
       function switchTab(tab) {
         try { localStorage.setItem(LAST_TAB_KEY, tab); } catch (e) {}
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -2469,25 +2482,29 @@
         if (target) target.classList.remove('hidden');
 
         document.querySelectorAll('#desktopNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-        document.querySelectorAll('nav.md\\:hidden .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('nav.md\\:hidden .bottom-nav-btn, #mobileBottomNav .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         document.getElementById('pageTitle').textContent = TAB_TITLES[tab] || 'Agen BRILink Rahmani';
 
-        if (tab === 'transaksi') {
-          renderTxFormOptions();
-          renderInlineHistory();
-          setTimeout(() => {
-            const inp = document.getElementById('txTypeInput');
-            if (inp) inp.focus();
-          }, 50);
-        }
-        if (tab === 'rekening') renderAccounts();
-        if (tab === 'riwayat') renderHistory();
-        if (tab === 'mutasi') renderMutations();
-        if (tab === 'komisi') renderCommission();
-        if (tab === 'tabungan') renderSavings();
-        if (tab === 'pengaturan') renderSettings();
-        if (tab === 'dashboard') renderDashboard();
-        lucide.createIcons();
+        // Defer render slightly to next frame so mobile tap feedback feels instant
+        requestAnimationFrame(() => {
+          if (tab === 'transaksi') {
+            renderTxFormOptions();
+            renderInlineHistory(true); // skip redundant recomputeLedger
+            if (!isMobileViewActive()) {
+              setTimeout(() => {
+                const inp = document.getElementById('txTypeInput');
+                if (inp) inp.focus();
+              }, 30);
+            }
+          } else if (tab === 'rekening') renderAccounts();
+          else if (tab === 'riwayat') renderHistory();
+          else if (tab === 'mutasi') renderMutations();
+          else if (tab === 'komisi') renderCommission();
+          else if (tab === 'tabungan') renderSavings();
+          else if (tab === 'pengaturan') renderSettings();
+          else if (tab === 'dashboard') renderDashboard();
+          if (target) refreshIconsIn(target);
+        });
       }
 
       // ---------- UNIVERSAL KEYBOARD DROPDOWN (ARROW UP/DOWN + ENTER + AUTO SCROLL) ----------
@@ -3032,7 +3049,7 @@
             });
           });
         });
-        lucide.createIcons();
+        refreshIconsIn(grid);
       }
 
       // ---------- TRANSACTION FORM OPTIONS & LIVE PREVIEW ----------
@@ -3987,8 +4004,8 @@
         return { nominal, outAmt, inAmt };
       }
 
-      function renderInlineHistory() {
-        recomputeLedger();
+      function renderInlineHistory(skipRecompute = false) {
+        if (!skipRecompute) recomputeLedger();
         const chipsBox = document.getElementById('inlineTypeChips');
         const cardsBox = document.getElementById('inlineHistoryCards');
         if (!chipsBox || !cardsBox) return;
@@ -4017,7 +4034,12 @@
           return true;
         });
 
-        cardsBox.innerHTML = list.length ? list.map(tx => {
+        const inlineCap = isMobileViewActive() ? 35 : 60;
+        const inlineSlice = list.slice(0, inlineCap);
+        const inlineMoreNote = list.length > inlineCap
+          ? `<div class="text-center text-[10px] text-slate-400 py-1.5">Menampilkan ${inlineCap} terbaru dari ${list.length} transaksi. Buka menu <b>Riwayat Transaksi</b> untuk melihat semuanya.</div>`
+          : '';
+        cardsBox.innerHTML = (inlineSlice.length ? inlineSlice.map(tx => {
           const srcName = getAccountById(tx.sourceId)?.name || '';
           const tgtName = getAccountById(tx.targetId)?.name || '';
           const k3Name = getAccountById(tx.thirdPartyId)?.name || '';
@@ -4056,7 +4078,7 @@
               </div>
             </div>
           `;
-        }).join('') : `<div class="py-8 text-center text-xs text-slate-500">Belum ada transaksi sesuai filter.</div>`;
+        }).join('') : `<div class="py-8 text-center text-xs text-slate-500">Belum ada transaksi sesuai filter.</div>`) + inlineMoreNote;
 
         cardsBox.querySelectorAll('[data-in-flag]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4100,13 +4122,13 @@
               state.transactions = state.transactions.filter(x => x.id !== btn.dataset.inDel);
               saveState();
               recomputeLedger();
-              renderInlineHistory();
+              renderInlineHistory(true);
               updateTxLivePreview();
               showToast('Transaksi dihapus & saldo dihitung ulang.', 'info');
             });
           });
         });
-        lucide.createIcons();
+        refreshIconsIn(cardsBox);
       }
 
       // ---------- EVENT BINDINGS ----------
@@ -4126,12 +4148,15 @@
 
         document.getElementById('loginEmail').value = state.auth.email || 'agen@brilinkrahmani.id';
 
-        // GLOBAL SHORTCUT: Press '+' to jump straight into Tambah Transaksi!
+        // GLOBAL SHORTCUT: Press '+' from ANY menu to jump straight into Tambah Transaksi!
         document.addEventListener('keydown', e => {
           if (isLocked) return;
-          const tag = (document.activeElement?.tagName || '').toLowerCase();
-          const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
-          if (typing) return;
+          const active = document.activeElement;
+          const tag = (active?.tagName || '').toLowerCase();
+          const type = (active?.type || '').toLowerCase();
+          const typing = tag === 'textarea' || tag === 'select' || !!active?.isContentEditable ||
+            (tag === 'input' && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(type));
+          if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === '+' || e.code === 'NumpadAdd' || (e.key === '=' && e.shiftKey)) {
             e.preventDefault();
             switchTab('transaksi');
@@ -4241,7 +4266,13 @@
                 raw: tt
               }));
           },
-          item => applyTxTypeDefaults(item.raw),
+          item => {
+            applyTxTypeDefaults(item.raw);
+            setTimeout(() => {
+              const nom = document.getElementById('txNominal');
+              if (nom) { nom.focus(); nom.select(); }
+            }, 25);
+          },
           true
         );
 
@@ -4590,32 +4621,87 @@
           closeModal('savingsRuleModal');
           renderSavings();
         });
+        function addDaysISO(isoDate, days) {
+          const [y, m, d] = isoDate.split('-').map(Number);
+          const dt = new Date(y, (m || 1) - 1, d || 1);
+          dt.setDate(dt.getDate() + days);
+          const yy = dt.getFullYear();
+          const mm = String(dt.getMonth() + 1).padStart(2, '0');
+          const dd = String(dt.getDate()).padStart(2, '0');
+          return `${yy}-${mm}-${dd}`;
+        }
         function runAutoSavingsIfDue(silent = true) {
           const today = todayISO();
           let ran = 0;
+          let missedCount = 0;
           (state.savingsRules || []).forEach(r => {
-            const last = String(r.lastRunDate || '').slice(0, 10);
             const amt = parseNum(r.amount);
-            if (!r.active || amt <= 0 || last === today) return;
+            if (!r.active || amt <= 0) return;
             if (!getAccountById(r.sourceId) || !getAccountById(r.targetId)) return;
-            state.transactions.push({
-              id: uid('tx'), date: today, time: nowTime(), typeId: 'tabungan',
-              typeName: `Tabungan Otomatis: ${r.name}`, customer: 'Tabungan Otomatis Harian',
-              sourceId: r.sourceId, targetId: r.targetId,
-              outAmount: amt, inAmount: amt, thirdPartyId: '', thirdPartyAmount: 0, thirdPartyCoverDiff: false,
-              commission: 0, note: 'Potongan harian otomatis', flagged: false, createdAt: Date.now()
+            const last = String(r.lastRunDate || '').slice(0, 10);
+            if (last && last >= today) return;
+
+            // Susul semua tanggal yang terlewat sejak lastRunDate (maks 60 hari agar aman)
+            const datesToRun = [];
+            if (last && /^\d{4}-\d{2}-\d{2}$/.test(last)) {
+              let cursor = addDaysISO(last, 1);
+              let guard = 0;
+              while (cursor <= today && guard < 60) {
+                datesToRun.push(cursor);
+                cursor = addDaysISO(cursor, 1);
+                guard++;
+              }
+            } else {
+              datesToRun.push(today);
+            }
+
+            const expectedName = `Tabungan Otomatis: ${r.name}`;
+            datesToRun.forEach(dateStr => {
+              // Cegah duplikat jika potongan tanggal tersebut sudah ada
+              const exists = state.transactions.some(tx =>
+                tx.date === dateStr &&
+                tx.sourceId === r.sourceId &&
+                tx.targetId === r.targetId &&
+                (tx.typeName === expectedName || (tx.typeId === 'tabungan' && tx.note?.includes('otomatis')))
+              );
+              if (!exists) {
+                const isMissed = dateStr < today;
+                state.transactions.push({
+                  id: uid('tx'),
+                  date: dateStr,
+                  time: isMissed ? '00:05' : nowTime(),
+                  typeId: 'tabungan',
+                  typeName: expectedName,
+                  customer: 'Tabungan Otomatis Harian',
+                  sourceId: r.sourceId,
+                  targetId: r.targetId,
+                  outAmount: amt,
+                  inAmount: amt,
+                  thirdPartyId: '',
+                  thirdPartyAmount: 0,
+                  thirdPartyCoverDiff: false,
+                  commission: 0,
+                  note: isMissed ? 'Potongan harian otomatis (susulan)' : 'Potongan harian otomatis',
+                  flagged: false,
+                  createdAt: Date.now() + ran
+                });
+                ran++;
+                if (isMissed) missedCount++;
+              }
             });
             r.lastRunDate = today;
-            ran++;
           });
           if (ran > 0) {
             saveState();
             recomputeLedger();
             if (typeof renderSavings === 'function') renderSavings();
             if (typeof renderDashboard === 'function') renderDashboard();
-            showToast(`${ran} potongan tabungan otomatis hari ini berhasil dijalankan!`);
+            const msg = missedCount > 0
+              ? `${ran} potongan tabungan otomatis berhasil dijalankan (termasuk ${missedCount} tanggal terlewat)!`
+              : `${ran} potongan tabungan otomatis hari ini berhasil dijalankan!`;
+            showToast(msg);
           } else if (!silent) {
-            showToast('Semua aturan aktif sudah dijalankan hari ini.', 'info');
+            showToast('Semua aturan aktif sudah dijalankan sampai hari ini.', 'info');
           }
           return ran;
         }
@@ -5303,13 +5389,24 @@ exception when duplicate_object then null; end $$;`;
           }
         }
 
+        document.getElementById('txTypeInput')?.addEventListener('keydown', e => {
+          if (!e.shiftKey && e.key === 'Tab') {
+            e.preventDefault();
+            e.stopPropagation();
+            const dd = document.getElementById('txTypeDropdown');
+            if (dd) dd.classList.add('hidden');
+            const nom = document.getElementById('txNominal');
+            if (nom) { nom.focus(); nom.select(); }
+          }
+        });
+
         const fastNumIds = ['txNominal', 'txCommission', 'txOutAmount', 'txInAmount'];
         fastNumIds.forEach(fid => {
           const el = document.getElementById(fid);
           if (!el) return;
           el.addEventListener('keydown', e => {
-            // 1. Shift + Tab: langsung loncat ke Jenis Transaksi & buka dropdown pencarian
-            if (e.shiftKey && e.key === 'Tab') {
+            // 1. Shift + Tab HANYA di kolom Nominal: langsung loncat ke Jenis Transaksi & buka pencarian
+            if (fid === 'txNominal' && e.shiftKey && e.key === 'Tab') {
               e.preventDefault();
               e.stopPropagation();
               openDropdownForInput('txTypeInput', 'btnToggleTxTypeDD');
