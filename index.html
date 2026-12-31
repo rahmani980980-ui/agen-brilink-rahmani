@@ -4632,38 +4632,55 @@
         }
         function runAutoSavingsIfDue(silent = true) {
           const today = todayISO();
+          const minWindow = addDaysISO(today, -30);
           let ran = 0;
-          let missedCount = 0;
+          const filledDates = [];
           (state.savingsRules || []).forEach(r => {
             const amt = parseNum(r.amount);
             if (!r.active || amt <= 0) return;
             if (!getAccountById(r.sourceId) || !getAccountById(r.targetId)) return;
-            const last = String(r.lastRunDate || '').slice(0, 10);
-            if (last && last >= today) return;
-
-            // Susul semua tanggal yang terlewat sejak lastRunDate (maks 60 hari agar aman)
-            const datesToRun = [];
-            if (last && /^\d{4}-\d{2}-\d{2}$/.test(last)) {
-              let cursor = addDaysISO(last, 1);
-              let guard = 0;
-              while (cursor <= today && guard < 60) {
-                datesToRun.push(cursor);
-                cursor = addDaysISO(cursor, 1);
-                guard++;
-              }
-            } else {
-              datesToRun.push(today);
-            }
 
             const expectedName = `Tabungan Otomatis: ${r.name}`;
-            datesToRun.forEach(dateStr => {
-              // Cegah duplikat jika potongan tanggal tersebut sudah ada
-              const exists = state.transactions.some(tx =>
-                tx.date === dateStr &&
-                tx.sourceId === r.sourceId &&
-                tx.targetId === r.targetId &&
-                (tx.typeName === expectedName || (tx.typeId === 'tabungan' && tx.note?.includes('otomatis')))
+            const isMatchRule = (tx) =>
+              tx.sourceId === r.sourceId &&
+              tx.targetId === r.targetId &&
+              (
+                tx.typeName === expectedName ||
+                tx.typeId === 'tabungan' ||
+                String(tx.typeName || '').toLowerCase().includes('tabungan') ||
+                String(tx.note || '').toLowerCase().includes('otomatis')
               );
+
+            // Cari tanggal awal riwayat tabungan aturan ini (dalam 30 hari terakhir)
+            // agar tanggal yang terlewat di tengah (mis. 28 & 29) tetap tersusul walau lastRunDate sudah hari ini!
+            const ruleTxDates = state.transactions
+              .filter(tx => isMatchRule(tx) && /^\d{4}-\d{2}-\d{2}$/.test(String(tx.date || '')))
+              .map(tx => String(tx.date).slice(0, 10))
+              .sort();
+
+            const last = String(r.lastRunDate || '').slice(0, 10);
+            let startDate = today;
+            if (ruleTxDates.length > 0) {
+              const earliest = ruleTxDates[0];
+              startDate = earliest > minWindow ? earliest : minWindow;
+            } else if (last && /^\d{4}-\d{2}-\d{2}$/.test(last)) {
+              startDate = addDaysISO(last, 1);
+              if (startDate < minWindow) startDate = minWindow;
+            }
+
+            if (startDate > today) startDate = today;
+
+            const datesToRun = [];
+            let cursor = startDate;
+            let guard = 0;
+            while (cursor <= today && guard < 35) {
+              datesToRun.push(cursor);
+              cursor = addDaysISO(cursor, 1);
+              guard++;
+            }
+
+            datesToRun.forEach(dateStr => {
+              const exists = state.transactions.some(tx => tx.date === dateStr && isMatchRule(tx));
               if (!exists) {
                 const isMissed = dateStr < today;
                 state.transactions.push({
@@ -4686,7 +4703,7 @@
                   createdAt: Date.now() + ran
                 });
                 ran++;
-                if (isMissed) missedCount++;
+                filledDates.push(dateStr);
               }
             });
             r.lastRunDate = today;
@@ -4696,12 +4713,11 @@
             recomputeLedger();
             if (typeof renderSavings === 'function') renderSavings();
             if (typeof renderDashboard === 'function') renderDashboard();
-            const msg = missedCount > 0
-              ? `${ran} potongan tabungan otomatis berhasil dijalankan (termasuk ${missedCount} tanggal terlewat)!`
-              : `${ran} potongan tabungan otomatis hari ini berhasil dijalankan!`;
-            showToast(msg);
+            const uniqueDates = [...new Set(filledDates)].sort();
+            const label = uniqueDates.slice(-4).join(', ');
+            showToast(`${ran} potongan tabungan otomatis terisi (${label})!`);
           } else if (!silent) {
-            showToast('Semua aturan aktif sudah dijalankan sampai hari ini.', 'info');
+            showToast('Semua tanggal tabungan aktif sudah terisi lengkap sampai hari ini.', 'info');
           }
           return ran;
         }
