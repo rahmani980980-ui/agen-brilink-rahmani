@@ -1784,10 +1784,21 @@
       const SB_SESSION_KEY = 'brilink_rahmani_sb_session';
       const SB_REFRESH_LOCK_KEY = 'brilink_rahmani_sb_refresh_lock';
       const SB_AUTOLOGIN_KEY = 'brilink_rahmani_sb_autologin';
+      const SB_HYDRATED_KEY = 'brilink_rahmani_cloud_hydrated';
       let sbPushTimer = null;
       let isSyncing = false;
       let suppressAutoPullUntil = 0;
       let lastCloudPullAt = 0;
+      let lastPullStatus = 'idle'; // 'ok' | 'empty' | 'error' | 'skipped'
+      function isCloudHydrated() {
+        try { return localStorage.getItem(SB_HYDRATED_KEY) === '1'; } catch (e) { return false; }
+      }
+      function setCloudHydrated(val) {
+        try {
+          if (val) localStorage.setItem(SB_HYDRATED_KEY, '1');
+          else localStorage.removeItem(SB_HYDRATED_KEY);
+        } catch (e) {}
+      }
 
       function getSbSession() {
         try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch (e) { return null; }
@@ -2119,6 +2130,10 @@
           if (!silent) showToast('Masukkan URL, Key, Email & Password Supabase lalu klik Hubungkan & Sinkron.', 'warning');
           return false;
         }
+        // ANTI-TIMPA: perangkat baru wajib tarik data cloud dulu sebelum auto-push latar belakang!
+        if (silent && !isCloudHydrated()) {
+          return false;
+        }
         if (isSyncing) return false;
         isSyncing = true;
         try {
@@ -2201,9 +2216,10 @@
       async function pullAllFromSupabase(silent = false) {
         const url = (state.settings?.supabaseUrl || '').trim().replace(/\/$/, '');
         const headers = await sbAuthHeaders();
-        if (!url || !headers) return false;
-        if (isSyncing) return false;
-        if (silent && (sbPushTimer || Date.now() < suppressAutoPullUntil)) return false;
+        if (!url || !headers) { lastPullStatus = 'error'; return false; }
+        if (isSyncing) { lastPullStatus = 'skipped'; return false; }
+        if (silent && (sbPushTimer || Date.now() < suppressAutoPullUntil)) { lastPullStatus = 'skipped'; return false; }
+        lastPullStatus = 'idle';
         const pullStartedAt = Date.now();
         isSyncing = true;
         try {
@@ -2218,6 +2234,8 @@
 
           const cloudHasData = (accs.length + txs.length + adjs.length + rules.length) > 0;
           if (!cloudHasData) {
+            lastPullStatus = 'empty';
+            setCloudHydrated(true);
             if (!silent) showToast('Cloud Supabase masih kosong. Klik "Kirim ke Cloud" dari PC untuk mengunggah data.', 'info');
             setSyncBadge('Supabase Aktif', true);
             return false;
@@ -2271,6 +2289,8 @@
             const activeTab = localStorage.getItem(LAST_TAB_KEY) || 'dashboard';
             if (!isLocked) switchTab(TAB_TITLES[activeTab] ? activeTab : 'dashboard');
           }
+          lastPullStatus = 'ok';
+          setCloudHydrated(true);
           setSyncBadge('Supabase Aktif', true);
           if (typeof window.runAutoSavingsIfDue === 'function') setTimeout(() => window.runAutoSavingsIfDue(true), 400);
           if (!silent) showToast(`Berhasil tarik data cloud: ${state.accounts.length} rekening, ${state.transactions.length} transaksi.`);
@@ -2286,6 +2306,7 @@
             if (!silent) showToast('Sesi Supabase habis. Masukkan password sekali lagi lalu klik Hubungkan & Sinkron.', 'error');
             return false;
           }
+          lastPullStatus = 'error';
           setSyncBadge('Perlu Cek Cloud', false);
           if (!silent) showToast(`Gagal tarik dari Supabase: ${err.message}`, 'error');
           return false;
@@ -2297,6 +2318,7 @@
       function scheduleCloudPush() {
         const sess = getSbSession();
         if (!state.settings?.supabaseUrl || !state.settings?.supabaseKey || !sess?.access_token) return;
+        if (!isCloudHydrated()) return; // tunggu sampai data cloud berhasil ditarik pertama kali
         suppressAutoPullUntil = Date.now() + 20000;
         if (sbPushTimer) clearTimeout(sbPushTimer);
         sbPushTimer = setTimeout(() => { sbPushTimer = null; pushAllToSupabase(true); }, 650);
@@ -4981,6 +5003,7 @@
               }
               if (sbPushTimer) { clearTimeout(sbPushTimer); sbPushTimer = null; }
               suppressAutoPullUntil = Date.now() + 30000;
+              setCloudHydrated(true);
               saveState(false);
               applyTheme();
               recomputeLedger();
@@ -5068,14 +5091,20 @@
             if (document.getElementById('sbPassword')) document.getElementById('sbPassword').value = '';
             updateSyncStatusUI();
 
-            // Pull cloud data first; if cloud is empty and local has data, push local up automatically!
+            // ANTI-TIMPA: selalu tarik data cloud dulu; HANYA push jika cloud benar-benar terkonfirmasi kosong!
+            setCloudHydrated(false);
             const pulled = await pullAllFromSupabase(true);
-            if (!pulled && (state.accounts.length > 0 || state.transactions.length > 0)) {
-              await pushAllToSupabase(false);
-            } else if (pulled) {
-              showToast('Terhubung! Data terbaru dari Supabase berhasil dimuat.');
+            if (pulled || lastPullStatus === 'ok') {
+              showToast(`Terhubung! Data lama dari cloud (${state.accounts.length} rekening, ${state.transactions.length} transaksi) langsung aktif & aman.`);
+            } else if (lastPullStatus === 'empty') {
+              if (state.accounts.length > 0 || state.transactions.length > 0) {
+                await pushAllToSupabase(false);
+              } else {
+                showToast('Terhubung ke Supabase! Cloud masih kosong.');
+              }
             } else {
-              showToast('Terhubung ke Supabase!');
+              st.innerHTML = '<span class="text-amber-300">Terhubung ke akun, tetapi gagal menarik data cloud (sinyal bermasalah). Auto-push dibatalkan agar data lama tetap aman — klik <b>Tarik dari Cloud</b> untuk memuat data.</span>';
+              showToast('Koneksi bermasalah saat tarik data. Auto-push dibatalkan demi keamanan data lama.', 'warning');
             }
           } catch (err) {
             st.innerHTML = '<span class="text-amber-400">Konfigurasi tersimpan. Koneksi ke Supabase aktif saat dibuka di browser/Vercel.</span>';
