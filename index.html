@@ -212,8 +212,8 @@
     body.force-mobile #tab-rekening .acc-manage-sub { display: none !important; }
     body.force-mobile #historyMobileCards, body.force-mobile #dashHistoryMobileCards, body.force-mobile #mutationMobileCards, body.force-mobile #txTypesMobileCards { display: block !important; }
     body.force-mobile .main-content-pad { padding-bottom: 5.5rem !important; }
-    body.force-mobile #btnSaveTxMobileInline { display: block !important; }
-    body.force-desktop #btnSaveTxMobileInline { display: none !important; }
+    body.force-mobile #btnSaveTxMobileInline, body.force-mobile #btnSaveTxMobileTop { display: block !important; }
+    body.force-desktop #btnSaveTxMobileInline, body.force-desktop #btnSaveTxMobileTop { display: none !important; }
     body.force-desktop aside { display: flex !important; }
     body.force-desktop #mobileBottomNav { display: none !important; }
     body.force-desktop #historyDesktopTable, body.force-desktop #dashHistoryDesktopWrap, body.force-desktop #mutationDesktopWrap, body.force-desktop #txTypesDesktopWrap { display: block !important; }
@@ -623,6 +623,9 @@
 
               <form id="txForm" class="space-y-3" autocomplete="off">
                 <input type="hidden" id="txEditId" value="" />
+                <button type="button" id="btnSaveTxMobileTop" class="md:hidden w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-blue-900/30 transition">
+                  Simpan Transaksi
+                </button>
 
                 <div>
                   <label class="block text-[11px] font-medium text-slate-300 mb-1">Tanggal &amp; Waktu Transaksi (kosongkan = sekarang)</label>
@@ -901,6 +904,7 @@
                     <th class="p-3 font-medium text-right">Saldo Sebelum</th>
                     <th class="p-3 font-medium text-right">Perubahan</th>
                     <th class="p-3 font-medium text-right">Saldo Sesudah</th>
+                    <th class="p-3 font-medium text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="mutationTableBody" class="divide-y divide-slate-800/60"></tbody>
@@ -1113,6 +1117,43 @@
               <h4 class="text-sm font-bold">Riwayat Tabungan Masuk &amp; Keluar</h4>
               <div id="savingsHistoryList" class="space-y-2 max-h-96 overflow-y-auto scrollbar-thin pr-1"></div>
             </div>
+          </div>
+
+          <!-- Potongan Otomatis Biaya Admin Bulanan ATM -->
+          <div class="surface-card p-4 space-y-3 border-l-4 border-l-rose-500">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold">Potongan Otomatis Biaya Admin Bulanan ATM</h4>
+                <p class="text-[11px] text-slate-400">Atur rekening, nominal biaya admin, dan tanggal potong setiap bulan (1–31). Otomatis memotong &amp; tercatat di mutasi bank.</p>
+              </div>
+              <button type="button" id="btnRunMonthlyAdminNow" class="px-3 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500/35 hover:bg-rose-600/30 text-rose-300 text-xs font-semibold">
+                Jalankan Admin Bulan Ini
+              </button>
+            </div>
+            <form id="monthlyAdminForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs items-end">
+              <input type="hidden" id="maEditId" value="" />
+              <div>
+                <label class="block text-slate-300 mb-1">Nama Aturan</label>
+                <input type="text" id="maName" placeholder="Mis: Admin BRI 1" required class="input-dark py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Rekening Dipotong</label>
+                <select id="maSourceId" required class="input-dark py-2 text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Nominal (Rp)</label>
+                <input type="text" inputmode="numeric" id="maAmount" placeholder="6.500" required class="input-dark py-2 text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-slate-300 mb-1">Tanggal Tiap Bulan</label>
+                <input type="number" id="maDay" min="1" max="31" value="15" required class="input-dark py-2 text-xs tabular-nums" />
+              </div>
+              <div class="flex gap-1.5">
+                <button type="submit" id="btnSaveMonthlyAdmin" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">+ Simpan</button>
+                <button type="button" id="btnResetMonthlyAdmin" class="py-2 px-2.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs">Batal</button>
+              </div>
+            </form>
+            <div id="monthlyAdminRulesList" class="space-y-2 pt-1"></div>
           </div>
         </section>
 
@@ -2522,7 +2563,7 @@
           else if (tab === 'riwayat') renderHistory();
           else if (tab === 'mutasi') renderMutations();
           else if (tab === 'komisi') renderCommission();
-          else if (tab === 'tabungan') renderSavings();
+          else if (tab === 'tabungan') { renderSavings(); if (typeof window.renderMonthlyAdminSection === 'function') window.renderMonthlyAdminSection(); }
           else if (tab === 'pengaturan') renderSettings();
           else if (tab === 'dashboard') renderDashboard();
           if (target) refreshIconsIn(target);
@@ -2690,13 +2731,22 @@
       }
 
       // ---------- RENDER DASHBOARD ----------
+      function normalizeHHMM(t) {
+        const m = String(t || '00:00').match(/^(\d{1,2}):(\d{1,2})/);
+        if (!m) return '00:00';
+        return `${String(m[1]).padStart(2, '0')}:${String(m[2]).padStart(2, '0')}`;
+      }
       function openEditTxById(id) {
         const tx = state.transactions.find(x => x.id === id);
         if (!tx) return;
         switchTab('transaksi');
+        const safeDate = String(tx.date || todayISO()).slice(0, 10);
+        const safeTime = normalizeHHMM(tx.time);
         document.getElementById('txEditId').value = tx.id;
-        document.getElementById('txDate').value = tx.date;
-        document.getElementById('txTime').value = tx.time || '00:00';
+        document.getElementById('txDate').value = safeDate;
+        document.getElementById('txTime').value = safeTime;
+        const dtEl = document.getElementById('txDateTime');
+        if (dtEl) dtEl.value = `${safeDate}T${safeTime}`;
         document.getElementById('txTypeId').value = tx.typeId || '';
         document.getElementById('txTypeInput').value = tx.typeName;
         document.getElementById('txCustomer').value = tx.customer || 'Nasabah';
@@ -2716,6 +2766,10 @@
         document.getElementById('txNote').value = tx.note || 'Nasabah';
         document.getElementById('txFlagged').checked = !!tx.flagged;
         document.getElementById('btnSaveTx').textContent = 'Perbarui Transaksi (Enter)';
+        const mTop = document.getElementById('btnSaveTxMobileTop');
+        const mInl = document.getElementById('btnSaveTxMobileInline');
+        if (mTop) mTop.textContent = 'Perbarui Transaksi';
+        if (mInl) mInl.textContent = 'Perbarui Transaksi';
         updateTxLivePreview();
         showToast('Mode edit transaksi aktif. Simpan untuk menghitung ulang saldo.', 'info');
       }
@@ -3167,6 +3221,10 @@
         document.getElementById('txNote').value = 'Nasabah';
         document.getElementById('txFlagged').checked = false;
         document.getElementById('btnSaveTx').textContent = 'Simpan Transaksi (Enter)';
+        const mTopR = document.getElementById('btnSaveTxMobileTop');
+        const mInlR = document.getElementById('btnSaveTxMobileInline');
+        if (mTopR) mTopR.textContent = 'Simpan Transaksi';
+        if (mInlR) mInlR.textContent = 'Simpan Transaksi';
         updateTxLivePreview();
         if (keepType) {
           setTimeout(() => {
@@ -3557,14 +3615,23 @@
             <td class="p-3 text-right tabular-nums text-slate-400">${fmtRp(m.before)}</td>
             <td class="p-3 text-right tabular-nums font-bold ${m.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.delta >= 0 ? '+' : ''}${fmtRp(m.delta)}</td>
             <td class="p-3 text-right tabular-nums font-bold text-white">${fmtRp(m.after)}</td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-mut-edit="${m.txId}" class="px-2 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 hover:bg-blue-500/25 text-[10px] font-semibold">Edit</button>
+                <button type="button" data-mut-del="${m.txId}" class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-[10px] font-semibold">Hapus</button>
+              </div>
+            </td>
           </tr>
-        `).join('') : `<tr><td colspan="5" class="p-8 text-center text-slate-500">Belum ada mutasi pada rekening ini.</td></tr>`;
+        `).join('') : `<tr><td colspan="6" class="p-8 text-center text-slate-500">Belum ada mutasi pada rekening ini.</td></tr>`;
+
+        body.querySelectorAll('[data-mut-edit]').forEach(btn => btn.addEventListener('click', () => openEditTxById(btn.dataset.mutEdit)));
+        body.querySelectorAll('[data-mut-del]').forEach(btn => btn.addEventListener('click', () => deleteTxById(btn.dataset.mutDel, renderMutations)));
 
         const mMob = document.getElementById('mutationMobileCards');
         if (mMob) {
           const rev = [...muts].reverse().slice(0, 120);
           mMob.innerHTML = rev.length ? rev.map(m => `
-            <div class="surface-card p-3 space-y-1">
+            <div class="surface-card p-3 space-y-1.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-semibold text-slate-100 truncate">${esc(m.label)}</div>
@@ -3576,8 +3643,14 @@
                 <span class="text-slate-400 truncate">${esc(m.note || '—')}</span>
                 <span class="text-slate-300 tabular-nums shrink-0">${fmtRp(m.before)} → <strong class="text-white">${fmtRp(m.after)}</strong></span>
               </div>
+              <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                <button type="button" data-mut-edit="${m.txId}" class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold">Edit</button>
+                <button type="button" data-mut-del="${m.txId}" class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold">Hapus</button>
+              </div>
             </div>
           `).join('') : `<div class="surface-card p-6 text-center text-xs text-slate-500">Belum ada mutasi pada rekening ini.</div>`;
+          mMob.querySelectorAll('[data-mut-edit]').forEach(btn => btn.addEventListener('click', () => openEditTxById(btn.dataset.mutEdit)));
+          mMob.querySelectorAll('[data-mut-del]').forEach(btn => btn.addEventListener('click', () => deleteTxById(btn.dataset.mutDel, renderMutations)));
         }
       }
 
@@ -4432,9 +4505,12 @@
         document.getElementById('txForm').addEventListener('submit', e => {
           e.preventDefault();
           const editId = document.getElementById('txEditId').value;
+          const origTx = editId ? state.transactions.find(x => x.id === editId) : null;
           const dtVal = document.getElementById('txDateTime')?.value || '';
-          const date = dtVal ? dtVal.split('T')[0] : todayISO();
-          const time = dtVal ? (dtVal.split('T')[1] || nowTime()) : nowTime();
+          const fallbackDate = origTx ? origTx.date : (document.getElementById('txDate')?.value || todayISO());
+          const fallbackTime = origTx ? normalizeHHMM(origTx.time) : (document.getElementById('txTime')?.value || nowTime());
+          const date = dtVal ? dtVal.split('T')[0] : fallbackDate;
+          const time = dtVal ? (normalizeHHMM(dtVal.split('T')[1] || fallbackTime)) : fallbackTime;
           const typeName = document.getElementById('txTypeInput').value.trim();
           const typeId = document.getElementById('txTypeId').value;
           const customer = document.getElementById('txCustomer').value.trim() || 'Nasabah';
@@ -5509,6 +5585,193 @@ exception when duplicate_object then null; end $$;`;
           const form = document.getElementById('txForm');
           if (form) form.requestSubmit();
         });
+        document.getElementById('btnSaveTxMobileTop')?.addEventListener('click', () => {
+          const form = document.getElementById('txForm');
+          if (form) form.requestSubmit();
+        });
+
+        // ---------- MONTHLY ATM ADMIN FEE AUTO-DEDUCTION ----------
+        function ensureMonthlyAdminRules() {
+          if (!Array.isArray(state.monthlyAdminRules)) state.monthlyAdminRules = [];
+          return state.monthlyAdminRules;
+        }
+        function clampDayOfMonth(day, year, month1Based) {
+          const maxDay = new Date(year, month1Based, 0).getDate();
+          const d = parseInt(day, 10) || 1;
+          return Math.max(1, Math.min(d, maxDay));
+        }
+        function renderMonthlyAdminSection() {
+          const sel = document.getElementById('maSourceId');
+          const box = document.getElementById('monthlyAdminRulesList');
+          if (!sel || !box) return;
+          const prev = sel.value;
+          const bankAccs = state.accounts.filter(a => a.type === 'bank' || a.type === 'cash');
+          sel.innerHTML = bankAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+          if (prev && bankAccs.some(a => a.id === prev)) sel.value = prev;
+
+          const rules = ensureMonthlyAdminRules();
+          box.innerHTML = rules.length ? rules.map(r => {
+            const srcName = getAccountById(r.sourceId)?.name || 'Rekening';
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-100">${esc(r.name)} <span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 ml-1">Tgl ${r.dayOfMonth}/bln</span></div>
+                  <div class="text-[10px] text-slate-400">Potong <strong class="text-rose-300">${fmtRp(r.amount)}</strong> dari <strong>${esc(srcName)}</strong> • Status: ${r.active !== false ? '<span class="text-emerald-400">Aktif</span>' : '<span class="text-slate-500">Nonaktif</span>'}${r.lastRunMonth ? ` • Terakhir: ${esc(r.lastRunMonth)}` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-ma-toggle="${r.id}" class="px-2 py-1 rounded border border-slate-700 hover:bg-slate-800 text-[10px]">${r.active !== false ? 'Matikan' : 'Aktifkan'}</button>
+                  <button type="button" data-ma-edit="${r.id}" class="px-2 py-1 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-semibold">Edit</button>
+                  <button type="button" data-ma-del="${r.id}" class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('') : `<div class="text-center py-4 text-[11px] text-slate-500 border border-dashed border-slate-800 rounded-xl">Belum ada aturan potongan biaya admin bulanan ATM.</div>`;
+
+          box.querySelectorAll('[data-ma-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = ensureMonthlyAdminRules().find(x => x.id === btn.dataset.maToggle);
+              if (!r) return;
+              r.active = r.active === false ? true : false;
+              saveState(false);
+              renderMonthlyAdminSection();
+            });
+          });
+          box.querySelectorAll('[data-ma-edit]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = ensureMonthlyAdminRules().find(x => x.id === btn.dataset.maEdit);
+              if (!r) return;
+              document.getElementById('maEditId').value = r.id;
+              document.getElementById('maName').value = r.name;
+              document.getElementById('maSourceId').value = r.sourceId;
+              document.getElementById('maAmount').value = fmtDots(r.amount);
+              document.getElementById('maDay').value = r.dayOfMonth;
+              document.getElementById('btnSaveMonthlyAdmin').textContent = 'Perbarui';
+            });
+          });
+          box.querySelectorAll('[data-ma-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const r = ensureMonthlyAdminRules().find(x => x.id === btn.dataset.maDel);
+              if (!r) return;
+              askConfirm('Hapus Aturan Admin?', `Aturan "${r.name}" akan dihapus.`, () => {
+                state.monthlyAdminRules = ensureMonthlyAdminRules().filter(x => x.id !== r.id);
+                saveState(false);
+                renderMonthlyAdminSection();
+                showToast('Aturan admin bulanan dihapus.', 'info');
+              });
+            });
+          });
+        }
+        window.renderMonthlyAdminSection = renderMonthlyAdminSection;
+
+        function runMonthlyAdminIfDue(silent = true) {
+          const rules = ensureMonthlyAdminRules();
+          if (!rules.length) {
+            if (!silent) showToast('Belum ada aturan biaya admin bulanan.', 'info');
+            return 0;
+          }
+          const now = new Date();
+          const curY = now.getFullYear();
+          const curM = now.getMonth() + 1;
+          const curD = now.getDate();
+          const curMonthStr = `${curY}-${String(curM).padStart(2, '0')}`;
+          let ran = 0;
+          rules.forEach(r => {
+            if (r.active === false) return;
+            const amt = parseNum(r.amount);
+            if (amt <= 0 || !getAccountById(r.sourceId)) return;
+            const schedDay = clampDayOfMonth(r.dayOfMonth, curY, curM);
+            if (curD < schedDay) return;
+            const dateStr = `${curMonthStr}-${String(schedDay).padStart(2, '0')}`;
+            const expectedName = `Biaya Admin ATM: ${r.name}`;
+            const exists = state.transactions.some(tx =>
+              String(tx.date || '').startsWith(curMonthStr) &&
+              tx.sourceId === r.sourceId &&
+              (tx.typeName === expectedName || tx.typeId === 'admin_atm' && tx.note?.includes(r.name))
+            );
+            if (!exists) {
+              state.transactions.push({
+                id: uid('tx'),
+                date: dateStr,
+                time: '00:10',
+                typeId: 'admin_atm',
+                typeName: expectedName,
+                customer: 'Biaya Admin Bulanan ATM',
+                sourceId: r.sourceId,
+                targetId: '',
+                outAmount: amt,
+                inAmount: 0,
+                thirdPartyId: '',
+                thirdPartyAmount: 0,
+                thirdPartyCoverDiff: false,
+                commission: 0,
+                note: `Potongan otomatis tgl ${schedDay} (${r.name})`,
+                flagged: false,
+                createdAt: Date.now() + ran
+              });
+              ran++;
+            }
+            r.lastRunMonth = curMonthStr;
+          });
+          if (ran > 0) {
+            saveState();
+            recomputeLedger();
+            if (typeof renderSavings === 'function') renderSavings();
+            if (typeof renderDashboard === 'function') renderDashboard();
+            renderMonthlyAdminSection();
+            showToast(`${ran} potongan biaya admin bulanan ATM berhasil dijalankan!`);
+          } else if (!silent) {
+            showToast('Semua biaya admin ATM yang jatuh tempo bulan ini sudah terpotong.', 'info');
+          }
+          return ran;
+        }
+        window.runMonthlyAdminIfDue = runMonthlyAdminIfDue;
+
+        const maAmtEl = document.getElementById('maAmount');
+        if (maAmtEl) maAmtEl.addEventListener('input', () => {
+          const v = parseNum(maAmtEl.value);
+          maAmtEl.value = v ? fmtDots(v) : '';
+        });
+        document.getElementById('btnResetMonthlyAdmin')?.addEventListener('click', () => {
+          document.getElementById('maEditId').value = '';
+          document.getElementById('maName').value = '';
+          document.getElementById('maAmount').value = '';
+          document.getElementById('maDay').value = '15';
+          document.getElementById('btnSaveMonthlyAdmin').textContent = '+ Simpan';
+        });
+        document.getElementById('monthlyAdminForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const editId = document.getElementById('maEditId').value;
+          const payload = {
+            name: document.getElementById('maName').value.trim(),
+            sourceId: document.getElementById('maSourceId').value,
+            amount: parseNum(document.getElementById('maAmount').value),
+            dayOfMonth: Math.max(1, Math.min(31, parseInt(document.getElementById('maDay').value, 10) || 1)),
+            active: true
+          };
+          if (!payload.name || payload.amount <= 0) {
+            showToast('Lengkapi nama aturan dan nominal biaya admin.', 'error');
+            return;
+          }
+          const rules = ensureMonthlyAdminRules();
+          if (editId) {
+            const idx = rules.findIndex(x => x.id === editId);
+            if (idx >= 0) rules[idx] = { ...rules[idx], ...payload };
+            showToast('Aturan biaya admin bulanan diperbarui.');
+          } else {
+            rules.push({ id: uid('ma'), ...payload, lastRunMonth: '' });
+            showToast('Aturan biaya admin bulanan ditambahkan.');
+          }
+          document.getElementById('maEditId').value = '';
+          document.getElementById('maName').value = '';
+          document.getElementById('maAmount').value = '';
+          document.getElementById('btnSaveMonthlyAdmin').textContent = '+ Simpan';
+          saveState(false);
+          renderMonthlyAdminSection();
+          runMonthlyAdminIfDue(true);
+        });
+        document.getElementById('btnRunMonthlyAdminNow')?.addEventListener('click', () => runMonthlyAdminIfDue(false));
+        setTimeout(() => runMonthlyAdminIfDue(true), 2500);
+        setInterval(() => runMonthlyAdminIfDue(true), 60000);
 
         const tryWakeCloudPull = () => {
           if (Date.now() - lastCloudPullAt < 5000) return;
